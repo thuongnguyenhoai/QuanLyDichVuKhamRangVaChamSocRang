@@ -148,5 +148,24 @@
     }
   });
 </script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Lấy danh sách tất cả các nút "Đặt lịch ngay"
+    const buttons = document.querySelectorAll(".service-card .btn.primary");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const serviceName = btn.parentElement.querySelector("h3").textContent.trim();
+
+        // Lưu tên dịch vụ vào localStorage
+        localStorage.setItem("selectedService", serviceName);
+
+        // Chuyển sang trang đặt lịch
+        window.location.href = "DatLich.html";
+      });
+    });
+  });
+</script>
+
 </body>
 </html>

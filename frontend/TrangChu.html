@@ -107,6 +107,29 @@
     </div>
   </footer>
   <script>
+  // Gán sự kiện click cho các khối "features"
+  document.addEventListener("DOMContentLoaded", () => {
+    const features = document.querySelectorAll(".feature");
+
+    features.forEach((feature) => {
+      const title = feature.querySelector("h3")?.textContent?.trim();
+
+      feature.style.cursor = "pointer"; // Thêm hiệu ứng con trỏ
+
+      feature.addEventListener("click", () => {
+        if (title === "Đặt lịch linh hoạt") {
+          window.location.href = "DatLich.html";
+        } else if (title === "Quản lý hồ sơ dễ dàng") {
+          window.location.href = "HoSo.html";
+        } else if (title === "Đánh giá bác sĩ") {
+          window.location.href = "DanhGia.html";
+        }
+      });
+    });
+  });
+</script>
+
+  <script>
       document.addEventListener("DOMContentLoaded", () => {
     const userId = localStorage.getItem("userId");
     if (!userId) {

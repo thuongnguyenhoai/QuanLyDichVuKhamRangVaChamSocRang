@@ -40,6 +40,79 @@
       usernameDisplay.textContent = username;
     }
   });
+// ...existing code...
+</script>
+<script>
+// Tự động chọn dịch vụ nếu đã chọn từ trang dịch vụ
+document.addEventListener("DOMContentLoaded", () => {
+  const selectedService = localStorage.getItem("selectedService");
+  if (selectedService) {
+    const serviceSelect = document.getElementById("service");
+    for (let opt of serviceSelect.options) {
+      if (opt.textContent.trim() === selectedService) {
+        opt.selected = true;
+        break;
+      }
+    }
+    // Xóa sau khi đã chọn
+    localStorage.removeItem("selectedService");
+  }
+
+  // Xử lý submit form đặt lịch
+  const form = document.querySelector(".booking-form");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+      alert("Bạn cần đăng nhập để đặt lịch!");
+      window.location.href = "DangNhap.html";
+      return;
+    }
+
+    // Map tên dịch vụ và bác sĩ sang id (giả sử tạm thời, thực tế nên lấy từ API)
+    const serviceMap = {
+      "Khám tổng quát răng miệng": 1,
+      "Tẩy trắng răng": 2,
+      "Trám răng thẩm mỹ": 3,
+      "Niềng răng - Chỉnh nha": 4,
+      "Nhổ răng khôn": 5
+    };
+    const doctorMap = {
+      "Bác sĩ Nguyễn Văn A": 1,
+      "Bác sĩ Trần Thị B": 2,
+      "Bác sĩ Lê Văn C": 3
+    };
+
+    const id_benhnhan = parseInt(userId);
+    const id_dichvu = serviceMap[document.getElementById("service").value] || null;
+    const id_bacsi = doctorMap[document.getElementById("doctor").value] || null;
+    const ngay = document.getElementById("date").value;
+    const gio = document.getElementById("time").value;
+    const ghi_chu = document.getElementById("note").value.trim();
+
+    if (!id_dichvu || !id_bacsi || !ngay || !gio) {
+      alert("Vui lòng nhập đầy đủ thông tin!");
+      return;
+    }
+
+    try {
+      const res = await fetch("http://localhost:5000/api/lichhen", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_benhnhan, id_bacsi, id_dichvu, ngay, gio, ghi_chu })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert("✅ " + data.message);
+        window.location.href = "LichHen.html";
+      } else {
+        alert("❌ " + (data.message || "Đặt lịch thất bại!"));
+      }
+    } catch (err) {
+      alert("❌ Lỗi kết nối server!");
+    }
+  });
+});
 </script>
 
   <!-- Nội dung trang -->
