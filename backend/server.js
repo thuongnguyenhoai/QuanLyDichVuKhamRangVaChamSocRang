@@ -1,0 +1,26 @@
+import express from "express";
+import cors from "cors";
+import bodyParser from "body-parser";
+import path from "path";
+import { fileURLToPath } from "url";
+import authRoutes from "./routes/auth.js";
+
+const app = express();
+app.use(cors());
+app.use(bodyParser.json());
+
+// --- Phục vụ frontend tĩnh ---
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+app.use(express.static(path.join(__dirname, "../frontend")));
+
+// --- API backend ---
+app.use("/api/auth", authRoutes);
+
+// --- Trang mặc định: Đăng nhập ---
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "../frontend/DangNhap.html"));
+});
+
+const PORT = 5000;
+app.listen(PORT, () => console.log(`🚀 Server đang chạy tại http://localhost:${PORT}`));

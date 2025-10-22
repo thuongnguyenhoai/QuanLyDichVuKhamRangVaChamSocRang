@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý khám răng miệng</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="logo">
+      🦷 <span>DentalCare</span>
+    </div>
+    <nav class="menu">
+      <a href="TrangChu.html">Trang chủ</a>
+      <a href="DichVu.html">Dịch vụ</a>
+      <a href="DatLich.html">Đặt lịch</a>
+      <a href="LichHen.html">Lịch hẹn của tôi</a>
+      <a href="HoSo.html">Hồ sơ khám</a>
+      <a href="DanhGia.html">Đánh giá</a>
+    </nav>
+  <div class="user">
+    <!-- Icon người - dẫn đến hồ sơ cá nhân -->
+     <span class="username-display"></span>
+     <a href="HoSoCaNhan.html" class="profile-icon" title="Hồ sơ cá nhân">
+      <svg xmlns="http://www.w3.org/2000/svg" height="26" width="26" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+      </svg>
+    </a>
+    <button class="logout-btn">Đăng xuất</button>
+  </div>
+  </header>
+    <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const usernameDisplay = document.querySelector(".username-display");
+    const username = localStorage.getItem("username");
+
+    if (usernameDisplay && username) {
+      usernameDisplay.textContent = username;
+    }
+  });
+</script>
+
+  <!-- Nội dung trang -->
+<main class="appointments-page">
+  <section class="appointments-header">
+    <h1>Lịch hẹn của tôi</h1>
+    <p>Theo dõi tất cả các lịch hẹn khám nha khoa của bạn tại đây.</p>
+  </section>
+
+  <section class="appointments-table-container">
+    <table class="appointments-table">
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Dịch vụ</th>
+          <th>Bác sĩ</th>
+          <th>Ngày</th>
+          <th>Giờ</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Khám tổng quát răng miệng</td>
+          <td>Nguyễn Văn A</td>
+          <td>22/10/2025</td>
+          <td>09:30</td>
+          <td><span class="status pending">Chờ xác nhận</span></td>
+          <td><button class="btn-cancel">Hủy lịch</button></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Tẩy trắng răng</td>
+          <td>Trần Thị B</td>
+          <td>18/10/2025</td>
+          <td>14:00</td>
+          <td><span class="status confirmed">Đã xác nhận</span></td>
+          <td><button class="btn-disabled" disabled>Đã khám</button></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Nhổ răng khôn</td>
+          <td>Lê Văn C</td>
+          <td>25/10/2025</td>
+          <td>10:30</td>
+          <td><span class="status canceled">Đã hủy</span></td>
+          <td><button class="btn-disabled" disabled>Đã hủy</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer class="footer">
+    <div class="footer-container">
+      <div class="footer-section">
+        <h3>🦷 Phòng khám DentalCare</h3>
+        <p>Chăm sóc nụ cười của bạn mỗi ngày – chuyên nghiệp và tận tâm.</p>
+      </div>
+
+      <div class="footer-section">
+        <h4>📍 Liên hệ</h4>
+        <p>Địa chỉ: 123 Nguyễn Văn Linh, TP. Đà Nẵng</p>
+        <p>Điện thoại: 0901 234 567</p>
+        <p>Email: support@dentalcare.vn</p>
+      </div>
+
+      <div class="footer-section">
+        <h4>🕒 Giờ làm việc</h4>
+        <p>Thứ 2 - Thứ 6: 8h00 - 20h00</p>
+        <p>Thứ 7 - Chủ nhật: 8h00 - 18h00</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 DentalCare Clinic. All rights reserved.</p>
+    </div>
+  </footer>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+      // Nếu chưa đăng nhập, tự động quay lại trang Đăng nhập
+      window.location.href = "DangNhap.html";
+    }
+  });
+  // Xử lý sự kiện đăng xuất
+  document.addEventListener("DOMContentLoaded", () => {
+    const logoutBtn = document.querySelector(".logout-btn");
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        const confirmLogout = confirm("Bạn có chắc chắn muốn đăng xuất không?");
+        if (confirmLogout) {
+          // Xóa thông tin người dùng khỏi localStorage
+          localStorage.removeItem("userId");
+          localStorage.removeItem("role");
+
+          // Chuyển hướng về trang đăng nhập
+          window.location.href = "DangNhap.html";
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>
