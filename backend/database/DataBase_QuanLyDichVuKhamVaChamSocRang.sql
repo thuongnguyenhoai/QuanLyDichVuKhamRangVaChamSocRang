@@ -81,14 +81,15 @@ INSERT INTO lichhen (id_benhnhan, id_bacsi, id_dichvu, ngay, gio, ghi_chu, trang
 (1, 1, 2, '2025-10-25', '09:30:00', 'Muốn kiểm tra lại răng sau khi tẩy trắng.', 'đã xác nhận'),
 (2, 2, 3, '2025-11-05', '14:00:00', 'Trám răng bị sứt nhẹ.', 'chờ xác nhận'),
 (3, 1, 1, '2025-10-22', '08:00:00', 'Khám tổng quát định kỳ.', 'đã khám');
+
 select * from bacsi;
 select * from lichhen;
 select * from benhnhan;
 select * from dichvu;
 select * from taikhoan;
 INSERT INTO hosokham (id, id_lichhen, chan_doan, dieu_tri, ghi_chu) VALUES
-(1, 6, 'Men răng xỉn màu nhẹ', 'Tẩy trắng bằng laser 30 phút', 'Bệnh nhân hợp tác tốt, kết quả tốt.'),
-(2, 7, 'Răng và nướu bình thường', 'Không cần điều trị', 'Khuyến nghị vệ sinh định kỳ.');
+(1, 1, 'Men răng xỉn màu nhẹ', 'Tẩy trắng bằng laser 30 phút', 'Bệnh nhân hợp tác tốt, kết quả tốt.'),
+(2, 2, 'Răng và nướu bình thường', 'Không cần điều trị', 'Khuyến nghị vệ sinh định kỳ.');
 select * from hosokham;
 INSERT INTO danhgia (id, id_benhnhan, id_bacsi, id_dichvu, so_sao, nhan_xet) VALUES
 (1, 1, 1, 2, 5, 'Bác sĩ rất tận tâm, dịch vụ tẩy trắng hiệu quả.'),

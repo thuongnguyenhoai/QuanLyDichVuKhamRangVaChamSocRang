@@ -512,6 +512,24 @@ body {
   background-color: #fa5252;
 }
 
+.btn-edit {
+  background-color: #1976d2;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 16px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-right: 4px;
+  box-shadow: 0 2px 6px rgba(25, 118, 210, 0.08);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+.btn-edit:hover {
+  background-color: #1565c0;
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.15);
+  transform: translateY(-2px) scale(1.04);
+}
+
 /* Nút bị vô hiệu */
 .btn-disabled {
   background-color: #ccc;

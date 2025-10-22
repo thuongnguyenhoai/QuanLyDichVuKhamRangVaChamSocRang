@@ -63,37 +63,34 @@
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td>1</td>
-          <td>Khám tổng quát răng miệng</td>
-          <td>Nguyễn Văn A</td>
-          <td>22/10/2025</td>
-          <td>09:30</td>
-          <td><span class="status pending">Chờ xác nhận</span></td>
-          <td><button class="btn-cancel">Hủy lịch</button></td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td>Tẩy trắng răng</td>
-          <td>Trần Thị B</td>
-          <td>18/10/2025</td>
-          <td>14:00</td>
-          <td><span class="status confirmed">Đã xác nhận</span></td>
-          <td><button class="btn-disabled" disabled>Đã khám</button></td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td>Nhổ răng khôn</td>
-          <td>Lê Văn C</td>
-          <td>25/10/2025</td>
-          <td>10:30</td>
-          <td><span class="status canceled">Đã hủy</span></td>
-          <td><button class="btn-disabled" disabled>Đã hủy</button></td>
-        </tr>
+          <!-- Lịch hẹn sẽ được render động ở đây -->
+        </tbody>
       </tbody>
     </table>
   </section>
 </main>
+
+<!-- Modal sửa lịch hẹn -->
+<div id="editModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <span class="close" id="closeEditModal">&times;</span>
+    <h2>Sửa lịch hẹn</h2>
+    <form id="editForm">
+      <input type="hidden" id="editId" />
+      <label>Dịch vụ:</label>
+      <input type="text" id="editDichVu" disabled />
+      <label>Bác sĩ:</label>
+      <input type="text" id="editBacSi" disabled />
+      <label>Ngày:</label>
+      <input type="date" id="editNgay" required />
+      <label>Giờ:</label>
+      <input type="time" id="editGio" required />
+      <label>Ghi chú:</label>
+      <textarea id="editGhiChu"></textarea>
+      <button type="submit">Lưu thay đổi</button>
+    </form>
+  </div>
+</div>
 
 <footer class="footer">
     <div class="footer-container">
@@ -120,6 +117,125 @@
       <p>© 2025 DentalCare Clinic. All rights reserved.</p>
     </div>
   </footer>
+
+  <script>
+  // Hàm format ngày
+  function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('vi-VN');
+  }
+  // Hàm format giờ
+  function formatTime(timeStr) {
+    return timeStr ? timeStr.slice(0,5) : '';
+  }
+
+  async function fetchLichHen() {
+    const userId = localStorage.getItem('userId');
+    if (!userId) return;
+    const res = await fetch(`http://localhost:5000/api/lichhen/benhnhan/${userId}`);
+    const data = await res.json();
+    renderLichHen(data);
+  }
+
+  function renderLichHen(list) {
+    const tbody = document.querySelector('.appointments-table tbody');
+    tbody.innerHTML = '';
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="7">Không có lịch hẹn nào.</td></tr>';
+      return;
+    }
+    list.forEach((item, idx) => {
+      let statusClass = '';
+      let actionBtns = '';
+      if (item.trang_thai === 'chờ xác nhận') {
+        statusClass = 'pending';
+        actionBtns = `<button class="btn-edit" data-id="${item.id}">Sửa</button> <button class="btn-cancel" data-id="${item.id}">Hủy</button>`;
+      } else if (item.trang_thai === 'đã xác nhận') {
+        statusClass = 'confirmed';
+        actionBtns = '<button class="btn-disabled" disabled>Đã xác nhận</button>';
+      } else if (item.trang_thai === 'đã khám') {
+        statusClass = 'done';
+        actionBtns = '<button class="btn-disabled" disabled>Đã khám</button>';
+      } else if (item.trang_thai === 'đã hủy') {
+        statusClass = 'canceled';
+        actionBtns = '<button class="btn-disabled" disabled>Đã hủy</button>';
+      }
+      tbody.innerHTML += `
+        <tr>
+          <td>${idx+1}</td>
+          <td>${item.ten_dich_vu}</td>
+          <td>${item.ten_bacsi}</td>
+          <td>${formatDate(item.ngay)}</td>
+          <td>${formatTime(item.gio)}</td>
+          <td><span class="status ${statusClass}">${item.trang_thai.charAt(0).toUpperCase() + item.trang_thai.slice(1)}</span></td>
+          <td>${actionBtns}</td>
+        </tr>
+      `;
+    });
+    addActionListeners(list);
+  }
+
+  function addActionListeners(list) {
+    // Sửa
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute('data-id');
+        localStorage.setItem('editLichHenId', id);
+        window.location.href = 'DatLich.html';
+      };
+    });
+    // Hủy
+    document.querySelectorAll('.btn-cancel').forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.getAttribute('data-id');
+        if (confirm('Bạn chắc chắn muốn hủy lịch hẹn này?')) {
+          const res = await fetch(`http://localhost:5000/api/lichhen/huy/${id}`, { method: 'PUT' });
+          const data = await res.json();
+          alert(data.message);
+          fetchLichHen();
+        }
+      };
+    });
+  }
+
+  // Modal sửa lịch hẹn
+  const editModal = document.getElementById('editModal');
+  const closeEditModal = document.getElementById('closeEditModal');
+  closeEditModal.onclick = () => editModal.style.display = 'none';
+  window.onclick = (e) => { if (e.target == editModal) editModal.style.display = 'none'; };
+
+  function showEditModal(lich) {
+    document.getElementById('editId').value = lich.id;
+    document.getElementById('editDichVu').value = lich.ten_dich_vu;
+    document.getElementById('editBacSi').value = lich.ten_bacsi;
+    document.getElementById('editNgay').value = lich.ngay;
+    document.getElementById('editGio').value = lich.gio;
+    document.getElementById('editGhiChu').value = lich.ghi_chu || '';
+    editModal.style.display = 'block';
+  }
+
+  document.getElementById('editForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('editId').value;
+    const ngay = document.getElementById('editNgay').value;
+    const gio = document.getElementById('editGio').value;
+    const ghi_chu = document.getElementById('editGhiChu').value;
+    // Không cho sửa dịch vụ, bác sĩ ở đây (nếu muốn thì cần fetch danh sách và cho chọn lại)
+    const lich = { ngay, gio, ghi_chu };
+    const res = await fetch(`http://localhost:5000/api/lichhen/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lich)
+    });
+    const data = await res.json();
+    alert(data.message);
+    editModal.style.display = 'none';
+    fetchLichHen();
+  };
+
+  // Khởi động
+  document.addEventListener('DOMContentLoaded', fetchLichHen);
+  </script>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
     const userId = localStorage.getItem("userId");
