@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import authRoutes from "./routes/auth.js";
 import lichhenRoutes from "./routes/lichhen.js";
 import hosokhamRoutes from "./routes/hosokham.js";
+import danhgiaRoutes from "./routes/danhgia.js";
 
 
 
@@ -22,6 +23,7 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 app.use("/api/auth", authRoutes);
 app.use("/api/lichhen", lichhenRoutes);
 app.use("/api/hosokham", hosokhamRoutes);
+app.use("/api/danhgia", danhgiaRoutes);
 // --- Trang mặc định: Đăng nhập ---
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "../frontend/DangNhap.html"));

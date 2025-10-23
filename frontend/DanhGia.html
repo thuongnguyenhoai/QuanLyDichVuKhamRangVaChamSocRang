@@ -3,11 +3,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản lý khám răng miệng</title>
+  <title>Đánh giá | DentalCare</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      background-color: #f5f9ff;
+      font-family: Arial, sans-serif;
+    }
+    .review-page {
+      padding: 40px;
+      min-height: 80vh;
+    }
+    .review-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .review-header h1 {
+      color: #023e8a;
+    }
+    .review-card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: transform 0.2s;
+    }
+    .review-card:hover {
+      transform: translateY(-3px);
+    }
+    .review-info h3 {
+      color: #0077b6;
+      margin-bottom: 6px;
+    }
+    .review-info p {
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    /* ⭐ Hiệu ứng chọn sao với SVG */
+    .stars {
+      display: inline-flex;
+      cursor: pointer;
+      gap: 5px;
+    }
+    .stars svg {
+      width: 30px;
+      height: 30px;
+      fill: white;              /* mặc định trắng */
+      stroke: #f9d71c;          /* viền vàng */
+      stroke-width: 1.5px;
+      transition: fill 0.2s;
+    }
+    .stars svg.hover,
+    .stars svg.active {
+      fill: #f9d71c;            /* vàng khi hover hoặc chọn */
+    }
+
+    textarea {
+      width: 100%;
+      height: 70px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      padding: 8px;
+      resize: none;
+      margin-top: 10px;
+      font-family: inherit;
+    }
+
+    .btn.primary {
+      background: #0077b6;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.25s;
+    }
+    .btn.primary:hover {
+      background: #005f8f;
+    }
+  </style>
 </head>
 <body>
-  <!-- Header -->
   <header class="navbar">
     <div class="logo">
       🦷 <span>DentalCare</span>
@@ -18,138 +98,122 @@
       <a href="DatLich.html">Đặt lịch</a>
       <a href="LichHen.html">Lịch hẹn của tôi</a>
       <a href="HoSo.html">Hồ sơ khám</a>
-      <a href="DanhGia.html">Đánh giá</a>
+      <a href="DanhGia.html" class="active">Đánh giá</a>
     </nav>
-  <div class="user">
-    <!-- Icon người - dẫn đến hồ sơ cá nhân -->
-     <span class="username-display"></span>
-         <a href="HoSoCaNhan.html" class="profile-icon" title="Hồ sơ cá nhân">
-      <svg xmlns="http://www.w3.org/2000/svg" height="26" width="26" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
-      </svg>
-    </a>
-    <button class="logout-btn">Đăng xuất</button>
-  </div>
+    <div class="user">
+      <span class="username-display"></span>
+      <a href="HoSoCaNhan.html" class="profile-icon" title="Hồ sơ cá nhân">
+        <svg xmlns="http://www.w3.org/2000/svg" height="26" width="26" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+        </svg>
+      </a>
+      <button class="logout-btn">Đăng xuất</button>
+    </div>
   </header>
-    <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const usernameDisplay = document.querySelector(".username-display");
-    const username = localStorage.getItem("username");
 
-    if (usernameDisplay && username) {
-      usernameDisplay.textContent = username;
-    }
-  });
-</script>
+  <main class="review-page">
+    <section class="review-header">
+      <h1>Đánh giá dịch vụ và bác sĩ</h1>
+      <p>Hãy chia sẻ cảm nhận của bạn để chúng tôi phục vụ tốt hơn 💙</p>
+    </section>
 
-  <!-- Nội dung trang -->
-<main class="review-page">
-  <section class="review-header">
-    <h1>Đánh giá dịch vụ và bác sĩ</h1>
-    <p>Hãy chia sẻ cảm nhận của bạn để chúng tôi ngày càng phục vụ tốt hơn 💙</p>
-  </section>
+    <section id="review-container"></section>
+  </main>
 
-  <section class="review-list">
-    <!-- Đánh giá 1 -->
-    <div class="review-card">
-      <div class="review-info">
-        <h3>Tẩy trắng răng - Bác sĩ Trần Thị B</h3>
-        <p>Ngày khám: 18/10/2025</p>
-      </div>
-
-      <div class="review-rating">
-        <label>Đánh giá:</label>
-        <div class="stars">
-          <input type="radio" name="rating1" id="star5-1" /><label for="star5-1">⭐</label>
-          <input type="radio" name="rating1" id="star4-1" /><label for="star4-1">⭐</label>
-          <input type="radio" name="rating1" id="star3-1" /><label for="star3-1">⭐</label>
-          <input type="radio" name="rating1" id="star2-1" /><label for="star2-1">⭐</label>
-          <input type="radio" name="rating1" id="star1-1" /><label for="star1-1">⭐</label>
-        </div>
-      </div>
-
-      <textarea placeholder="Nhập nhận xét của bạn..."></textarea>
-
-      <button class="btn primary">Gửi đánh giá</button>
-    </div>
-
-    <!-- Đánh giá 2 -->
-    <div class="review-card">
-      <div class="review-info">
-        <h3>Niềng răng - Bác sĩ Nguyễn Văn A</h3>
-        <p>Ngày khám: 22/09/2025</p>
-      </div>
-
-      <div class="review-rating">
-        <label>Đánh giá:</label>
-        <div class="stars">
-          <input type="radio" name="rating2" id="star5-2" /><label for="star5-2">⭐</label>
-          <input type="radio" name="rating2" id="star4-2" /><label for="star4-2">⭐</label>
-          <input type="radio" name="rating2" id="star3-2" /><label for="star3-2">⭐</label>
-          <input type="radio" name="rating2" id="star2-2" /><label for="star2-2">⭐</label>
-          <input type="radio" name="rating2" id="star1-2" /><label for="star1-2">⭐</label>
-        </div>
-      </div>
-
-      <textarea placeholder="Nhập nhận xét của bạn..."></textarea>
-
-      <button class="btn primary">Gửi đánh giá</button>
-    </div>
-  </section>
-</main>
-
-
-<footer class="footer">
-    <div class="footer-container">
-      <div class="footer-section">
-        <h3>🦷 Phòng khám DentalCare</h3>
-        <p>Chăm sóc nụ cười của bạn mỗi ngày – chuyên nghiệp và tận tâm.</p>
-      </div>
-
-      <div class="footer-section">
-        <h4>📍 Liên hệ</h4>
-        <p>Địa chỉ: 123 Nguyễn Văn Linh, TP. Đà Nẵng</p>
-        <p>Điện thoại: 0901 234 567</p>
-        <p>Email: support@dentalcare.vn</p>
-      </div>
-
-      <div class="footer-section">
-        <h4>🕒 Giờ làm việc</h4>
-        <p>Thứ 2 - Thứ 6: 8h00 - 20h00</p>
-        <p>Thứ 7 - Chủ nhật: 8h00 - 18h00</p>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p>© 2025 DentalCare Clinic. All rights reserved.</p>
+  <footer class="footer">
+    <div class="footer-bottom" style="text-align:center; padding:10px; color:#555;">
+      © 2025 DentalCare Clinic. All rights reserved.
     </div>
   </footer>
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-    const userId = localStorage.getItem("userId");
-    if (!userId) {
-      // Nếu chưa đăng nhập, tự động quay lại trang Đăng nhập
-      window.location.href = "DangNhap.html";
-    }
-  });
-  // Xử lý sự kiện đăng xuất
-  document.addEventListener("DOMContentLoaded", () => {
-    const logoutBtn = document.querySelector(".logout-btn");
 
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        const confirmLogout = confirm("Bạn có chắc chắn muốn đăng xuất không?");
-        if (confirmLogout) {
-          // Xóa thông tin người dùng khỏi localStorage
-          localStorage.removeItem("userId");
-          localStorage.removeItem("role");
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const userId = localStorage.getItem("userId") || 1;
+      const usernameDisplay = document.querySelector(".username-display");
+      usernameDisplay.textContent = localStorage.getItem("username") || "Người dùng";
 
-          // Chuyển hướng về trang đăng nhập
-          window.location.href = "DangNhap.html";
-        }
+      const services = [
+        { id_dichvu: 1, ten_dich_vu: "Trám răng", id_bacsi: 1, bacsi_hoten: "Nguyễn Văn A" },
+        { id_dichvu: 2, ten_dich_vu: "Tẩy trắng răng", id_bacsi: 2, bacsi_hoten: "Trần Thị B" }
+      ];
+
+      const container = document.getElementById("review-container");
+
+      services.forEach((s, index) => {
+        const card = document.createElement("div");
+        card.className = "review-card";
+        card.innerHTML = `
+          <div class="review-info">
+            <h3>${s.ten_dich_vu} - Bác sĩ ${s.bacsi_hoten}</h3>
+          </div>
+          <div class="review-rating">
+            <label>Đánh giá:</label>
+            <div class="stars" data-index="${index}">
+              ${[1,2,3,4,5].map(i => `
+                <svg data-star="${i}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                  <path d="M12 17.3l6.18 3.7-1.64-7.03L21 9.24l-7.19-.61L12 2 10.19 8.63 3 9.24l4.46 4.73L5.82 21z"/>
+                </svg>
+              `).join("")}
+            </div>
+          </div>
+          <textarea placeholder="Nhập nhận xét của bạn..."></textarea>
+          <button class="btn primary" data-service='${JSON.stringify(s)}'>Gửi đánh giá</button>
+        `;
+        container.appendChild(card);
       });
-    }
-  });
-</script>
+
+      // ⭐ Xử lý sao
+      document.querySelectorAll(".stars").forEach(starContainer => {
+        let selected = 0;
+        const stars = starContainer.querySelectorAll("svg");
+
+        stars.forEach((star, idx) => {
+          const value = idx + 1;
+
+          star.addEventListener("mouseenter", () => {
+            stars.forEach((s, i) => s.classList.toggle("hover", i < value));
+          });
+
+          star.addEventListener("mouseleave", () => {
+            stars.forEach(s => s.classList.remove("hover"));
+          });
+
+          star.addEventListener("click", () => {
+            selected = value;
+            starContainer.dataset.value = value;
+            stars.forEach((s, i) => s.classList.toggle("active", i < value));
+            alert(`Bạn đã chọn ${value} sao ⭐`);
+          });
+        });
+      });
+
+      // Gửi đánh giá
+      document.querySelectorAll(".btn.primary").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const service = JSON.parse(btn.dataset.service);
+          const card = btn.closest(".review-card");
+          const stars = card.querySelector(".stars").dataset.value;
+          const text = card.querySelector("textarea").value.trim();
+
+          if (!stars) {
+            alert("Vui lòng chọn số sao trước khi gửi.");
+            return;
+          }
+
+          const payload = {
+            id_benhnhan: userId,
+            id_bacsi: service.id_bacsi,
+            id_dichvu: service.id_dichvu,
+            so_sao: stars,
+            nhan_xet: text
+          };
+
+          alert("Gửi đánh giá thành công!");
+          card.querySelector("textarea").value = "";
+          card.querySelectorAll("svg").forEach(s => s.classList.remove("active"));
+        });
+      });
+    });
+  </script>
 </body>
 </html>

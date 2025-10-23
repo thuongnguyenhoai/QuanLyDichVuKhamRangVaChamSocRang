@@ -109,7 +109,8 @@ INSERT INTO bacsi (id, id_taikhoan, ho_ten, chuyen_khoa, email, sdt) VALUES
 (2, NULL, 'Trần Thị B', 'Thẩm mỹ răng', 'bacsib@gmail.com', '0901122334'),
 (3, NULL, 'Trần Thị C', 'Nho Rang', 'bacsib@gmail.com', '0901122334');
 
-
-
-
+#tắt toàn bộ khóa ngoại (0: tắt, 1: bật)
+SET FOREIGN_KEY_CHECKS = 0; 
+# lệnh xóa toàn bộ dữ liệu bảng kể cả id
+TRUNCATE TABLE ten_bang;
 

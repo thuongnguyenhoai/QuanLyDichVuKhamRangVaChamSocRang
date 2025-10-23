@@ -714,26 +714,6 @@ body {
   gap: 12px;
   margin-bottom: 12px;
 }
-.stars {
-  display: inline-flex;
-  flex-direction: row-reverse;
-  gap: 4px;
-}
-.stars input {
-  display: none;
-}
-.stars label {
-  font-size: 1.4rem;
-  color: #ccc;
-  cursor: pointer;
-  transition: color 0.3s;
-}
-.stars input:checked ~ label,
-.stars label:hover,
-.stars label:hover ~ label {
-  color: #f9d71c;
-}
-
 /* Ô nhập nhận xét */
 .review-card textarea {
   width: 100%;
@@ -999,6 +979,8 @@ body {
   font-weight: 600;
   color: #023e8a;
 }
+
+/* -----------------------------CSS cho trang đánh giá --------------------------*/
 
 
 
