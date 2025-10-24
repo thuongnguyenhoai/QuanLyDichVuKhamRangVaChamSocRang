@@ -911,7 +911,7 @@ body {
   justify-content: center;
   align-items: center;
   height: 100vh;
-  background: linear-gradient(to bottom right, #90e0ef, #caf0f8);
+  background: linear-gradient(135deg, #74ebd5, #ACB6E5);
 }
 
 .login-box {
