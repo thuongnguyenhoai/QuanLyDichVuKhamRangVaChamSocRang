@@ -188,11 +188,20 @@
     document.querySelectorAll('.btn-cancel').forEach(btn => {
       btn.onclick = async () => {
         const id = btn.getAttribute('data-id');
-        if (confirm('Bạn chắc chắn muốn hủy lịch hẹn này?')) {
-          const res = await fetch(`http://localhost:5000/api/lichhen/huy/${id}`, { method: 'PUT' });
-          const data = await res.json();
-          alert(data.message);
-          fetchLichHen();
+        if (confirm('Bạn chắc chắn muốn hủy lịch hẹn này? Lịch hẹn sẽ bị xóa hoàn toàn!')) {
+          try {
+            const res = await fetch(`http://localhost:5000/api/lichhen/huy/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (res.ok) {
+              alert('✅ ' + data.message);
+              fetchLichHen(); // Tải lại danh sách lịch hẹn
+            } else {
+              alert('❌ ' + data.message);
+            }
+          } catch (error) {
+            alert('❌ Lỗi kết nối server!');
+            console.error(error);
+          }
         }
       };
     });

@@ -36,7 +36,7 @@ router.get("/benhnhan/:id_benhnhan", (req, res) => {
     JOIN bacsi bs ON lh.id_bacsi = bs.id
     JOIN dichvu dv ON lh.id_dichvu = dv.id
     WHERE lh.id_benhnhan = ?
-    ORDER BY lh.ngay DESC, lh.gio DESC
+    ORDER BY lh.ngay ASC, lh.gio ASC
   `;
   db.query(sql, [id_benhnhan], (err, result) => {
     if (err) {
@@ -66,20 +66,22 @@ router.put("/:id", (req, res) => {
 });
 
 // Hủy lịch hẹn (chỉ cho phép hủy nếu trạng thái là 'chờ xác nhận') và xóa khỏi CSDL
-router.put("/huy/:id", (req, res) => {
+router.delete("/huy/:id", (req, res) => {
   const { id } = req.params;
   const checkSql = "SELECT * FROM lichhen WHERE id = ? AND trang_thai = 'chờ xác nhận'";
   db.query(checkSql, [id], (err, rows) => {
     if (err) return res.status(500).json({ message: "Lỗi kiểm tra lịch hẹn", error: err });
     if (rows.length === 0) return res.status(400).json({ message: "Chỉ được hủy lịch hẹn khi đang chờ xác nhận!" });
-    // Cập nhật trạng thái trước khi xóa (nếu cần lưu log)
-    const updateSql = "UPDATE lichhen SET trang_thai = 'đã hủy' WHERE id = ?";
-    db.query(updateSql, [id], (err2) => {
-      if (err2) return res.status(500).json({ message: "Lỗi cập nhật trạng thái", error: err2 });
-      // Xóa bản ghi khỏi bảng lichhen
-      const deleteSql = "DELETE FROM lichhen WHERE id = ?";
-      db.query(deleteSql, [id], (err3) => {
-        if (err3) return res.status(500).json({ message: "Lỗi xóa lịch hẹn", error: err3 });
+    
+    // Bước 1: Xóa hồ sơ khám liên quan (nếu có) trước
+    const deleteHoSoSql = "DELETE FROM hosokham WHERE id_lichhen = ?";
+    db.query(deleteHoSoSql, [id], (err1) => {
+      if (err1) return res.status(500).json({ message: "Lỗi xóa hồ sơ khám liên quan", error: err1 });
+      
+      // Bước 2: Sau đó xóa lịch hẹn
+      const deleteLichHenSql = "DELETE FROM lichhen WHERE id = ?";
+      db.query(deleteLichHenSql, [id], (err2) => {
+        if (err2) return res.status(500).json({ message: "Lỗi xóa lịch hẹn", error: err2 });
         res.json({ message: "Đã hủy và xóa lịch hẹn thành công!" });
       });
     });
