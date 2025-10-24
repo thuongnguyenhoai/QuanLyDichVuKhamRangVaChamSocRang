@@ -9,6 +9,9 @@ router.get("/:id_benhnhan", (req, res) => {
   const sql = `
     SELECT 
       dg.id,
+      dg.id_benhnhan,
+      dg.id_bacsi,
+      dg.id_dichvu,
       dg.so_sao,
       dg.nhan_xet,
       dg.ngay_danhgia,
