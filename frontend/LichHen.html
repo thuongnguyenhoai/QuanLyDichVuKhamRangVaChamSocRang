@@ -42,7 +42,8 @@
   });
 </script>
 
-  <!-- Nội dung trang -->
+
+  <!-- Nội dung trang-->
 <main class="appointments-page">
   <section class="appointments-header">
     <h1>Lịch hẹn của tôi</h1>
@@ -253,7 +254,7 @@
       window.location.href = "DangNhap.html";
     }
   });
-  // Xử lý sự kiện đăng xuất
+  // Xử lý sự kiện đăng xuất  
   document.addEventListener("DOMContentLoaded", () => {
     const logoutBtn = document.querySelector(".logout-btn");
 
@@ -261,7 +262,7 @@
       logoutBtn.addEventListener("click", () => {
         const confirmLogout = confirm("Bạn có chắc chắn muốn đăng xuất không?");
         if (confirmLogout) {
-          // Xóa thông tin người dùng khỏi localStorage
+          // Xóa thông tin người dùng khỏi kho localStorage
           localStorage.removeItem("userId");
           localStorage.removeItem("role");
 
