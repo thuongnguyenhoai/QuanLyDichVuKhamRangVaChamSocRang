@@ -7,12 +7,14 @@ import authRoutes from "./routes/auth.js";
 import lichhenRoutes from "./routes/lichhen.js";
 import hosokhamRoutes from "./routes/hosokham.js";
 import danhgiaRoutes from "./routes/danhgia.js";
+import benhnhanRoutes from "./routes/benhnhan.js";
 
 
 
 const app = express();
 app.use(cors());
-app.use(bodyParser.json());
+app.use(bodyParser.json({ limit: '10mb' })); // Tăng giới hạn lên 10MB để xử lý ảnh base64
+app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
 
 // --- Phục vụ frontend tĩnh ---
 const __filename = fileURLToPath(import.meta.url);
@@ -24,6 +26,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/lichhen", lichhenRoutes);
 app.use("/api/hosokham", hosokhamRoutes);
 app.use("/api/danhgia", danhgiaRoutes);
+app.use("/api/benhnhan", benhnhanRoutes);
 // --- Trang mặc định: Đăng nhập ---
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "../frontend/DangNhap.html"));

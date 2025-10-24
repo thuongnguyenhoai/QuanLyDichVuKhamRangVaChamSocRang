@@ -59,13 +59,13 @@
 
       <div class="form-group">
         <label for="fullname">Họ và tên</label>
-        <input type="text" id="fullname" placeholder="Nguyễn Hoài Thương" />
+        <input type="text" id="fullname" placeholder="Nguyễn Hoài Thương" required />
       </div>
 
       <div class="form-row">
         <div class="form-group">
           <label for="dob">Ngày sinh</label>
-          <input type="date" id="dob" value="2002-04-12" />
+          <input type="date" id="dob" value="2002-04-12" required />
         </div>
 
         <div class="form-group">
@@ -80,17 +80,17 @@
 
       <div class="form-group">
         <label for="email">Email</label>
-        <input type="email" id="email" placeholder="example@gmail.com" />
+        <input type="email" id="email" placeholder="example@gmail.com" required />
       </div>
 
       <div class="form-group">
         <label for="phone">Số điện thoại</label>
-        <input type="tel" id="phone" placeholder="0123 456 789" />
+        <input type="tel" id="phone" placeholder="0123 456 789" required />
       </div>
 
       <div class="form-group">
         <label for="address">Địa chỉ</label>
-        <input type="text" id="address" placeholder="123 Lê Lợi, Quận 1, TP.HCM" />
+        <input type="text" id="address" placeholder="123 Lê Lợi, Quận 1, TP.HCM" required />
       </div>
 
       <div class="form-actions">
@@ -127,13 +127,159 @@
     </div>
   </footer>
       <script>
-      document.addEventListener("DOMContentLoaded", () => {
+      document.addEventListener("DOMContentLoaded", async () => {
     const userId = localStorage.getItem("userId");
     if (!userId) {
       // Nếu chưa đăng nhập, tự động quay lại trang Đăng nhập
       window.location.href = "DangNhap.html";
+      return;
     }
+
+    // ✅ Tải thông tin bệnh nhân từ database
+    try {
+      const response = await fetch(`http://localhost:5000/api/benhnhan/${userId}`);
+      const data = await response.json();
+
+      if (data.success && data.data) {
+        const benhnhan = data.data;
+        
+        // Điền dữ liệu vào form
+        document.getElementById("fullname").value = benhnhan.ho_ten || "";
+        document.getElementById("dob").value = benhnhan.ngay_sinh || "";
+        document.getElementById("gender").value = benhnhan.gioi_tinh || "Nam";
+        document.getElementById("email").value = benhnhan.email || "";
+        document.getElementById("phone").value = benhnhan.sdt || "";
+        document.getElementById("address").value = benhnhan.dia_chi || "";
+        
+        // Hiển thị avatar nếu có
+        if (benhnhan.avatar) {
+          document.querySelector(".profile-avatar img").src = benhnhan.avatar;
+        }
+      } else {
+        console.error("Không tìm thấy thông tin bệnh nhân");
+      }
+    } catch (err) {
+      console.error("Lỗi tải thông tin bệnh nhân:", err);
+      alert("❌ Không thể tải thông tin. Vui lòng thử lại!");
+    }
+
+    // ✅ Xử lý submit form cập nhật thông tin
+    const profileForm = document.querySelector(".profile-form");
+    profileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const ho_ten = document.getElementById("fullname").value.trim();
+      const ngay_sinh = document.getElementById("dob").value;
+      const gioi_tinh = document.getElementById("gender").value;
+      const email = document.getElementById("email").value.trim();
+      const sdt = document.getElementById("phone").value.trim();
+      const dia_chi = document.getElementById("address").value.trim();
+      const avatar = document.querySelector(".profile-avatar img").src;
+
+      // Validate dữ liệu
+      if (!ho_ten) {
+        alert("⚠️ Vui lòng nhập họ và tên!");
+        return;
+      }
+
+      const payload = {
+        ho_ten,
+        ngay_sinh,
+        gioi_tinh,
+        email,
+        sdt,
+        dia_chi,
+        avatar
+      };
+
+      try {
+        const response = await fetch(`http://localhost:5000/api/benhnhan/${userId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert("✅ " + result.message);
+          // Reload để hiển thị dữ liệu mới
+          window.location.reload();
+        } else {
+          alert("❌ " + (result.message || "Cập nhật thất bại!"));
+        }
+      } catch (err) {
+        console.error("Lỗi cập nhật thông tin:", err);
+        alert("❌ Lỗi kết nối server! Vui lòng thử lại.");
+      }
+    });
+
+    // ✅ Xử lý upload avatar với nén ảnh
+    const avatarUpload = document.getElementById("avatar-upload");
+    avatarUpload.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        // Kiểm tra loại file
+        if (!file.type.startsWith("image/")) {
+          alert("⚠️ Vui lòng chọn file ảnh!");
+          return;
+        }
+
+        // Kiểm tra kích thước (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          alert("⚠️ Kích thước ảnh không được vượt quá 5MB!");
+          return;
+        }
+
+        // Đọc và nén ảnh trước khi hiển thị
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            // Tạo canvas để nén ảnh
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Giới hạn kích thước tối đa (400x400 pixels)
+            const maxWidth = 400;
+            const maxHeight = 400;
+            let width = img.width;
+            let height = img.height;
+            
+            // Tính toán kích thước mới giữ nguyên tỷ lệ
+            if (width > height) {
+              if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+              }
+            } else {
+              if (height > maxHeight) {
+                width = Math.round((width * maxHeight) / height);
+                height = maxHeight;
+              }
+            }
+            
+            // Set kích thước canvas và vẽ ảnh
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            // Chuyển thành base64 với chất lượng 0.7 (70%)
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+            
+            // Hiển thị ảnh đã nén
+            document.querySelector(".profile-avatar img").src = compressedBase64;
+            
+            console.log('Kích thước ảnh gốc:', file.size, 'bytes');
+            console.log('Kích thước ảnh nén:', compressedBase64.length, 'characters');
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
   });
+
   // Xử lý sự kiện đăng xuất
   document.addEventListener("DOMContentLoaded", () => {
     const logoutBtn = document.querySelector(".logout-btn");
@@ -145,6 +291,7 @@
           // Xóa thông tin người dùng khỏi localStorage
           localStorage.removeItem("userId");
           localStorage.removeItem("role");
+          localStorage.removeItem("username");
 
           // Chuyển hướng về trang đăng nhập
           window.location.href = "DangNhap.html";
