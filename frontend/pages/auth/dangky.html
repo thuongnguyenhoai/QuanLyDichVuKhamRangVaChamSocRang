@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng ký tài khoản - DentalCare</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/benhnhan.css" />
+</head>
+<body>
+  <main class="login-page">
+    <div class="login-box">
+      <h2>Tạo tài khoản mới</h2>
+      <form id="registerForm">
+        <label for="username">Tên đăng nhập</label>
+        <input type="text" id="username" required />
+
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" required />
+
+        <label for="confirmPassword">Xác nhận mật khẩu</label>
+        <input type="password" id="confirmPassword" required />
+
+        <button type="submit">Đăng ký</button>
+        <p id="registerMessage"></p>
+      </form>
+
+      <p>Đã có tài khoản? <a href="dangnhap.html">Đăng nhập</a></p>
+    </div>
+  </main>
+
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/pages/dangky.js"></script>
+</body>
+</html>

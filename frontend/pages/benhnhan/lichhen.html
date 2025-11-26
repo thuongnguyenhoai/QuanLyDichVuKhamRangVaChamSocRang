@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý khám răng miệng</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/benhnhan.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="logo">
+      🦷 <span>DentalCare</span>
+    </div>
+    <nav class="menu">
+      <a href="trangchu.html">Trang chủ</a>
+      <a href="dichvu.html">Dịch vụ</a>
+      <a href="datlich.html">Đặt lịch</a>
+      <a href="lichhen.html">Lịch hẹn của tôi</a>
+      <a href="hosokham.html">Hồ sơ khám</a>
+      <a href="danhgia.html">Đánh giá</a>
+    </nav>
+  <div class="user">
+    <!-- Icon người - dẫn đến hồ sơ cá nhân -->
+     <span class="username-display"></span>
+     <a href="hosocanhan.html" class="profile-icon" title="Hồ sơ cá nhân">
+      <svg xmlns="http://www.w3.org/2000/svg" height="26" width="26" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+      </svg>
+    </a>
+    <button class="logout-btn">Đăng xuất</button>
+  </div>
+  </header>
+
+  <!-- Nội dung trang-->
+<main class="appointments-page">
+  <section class="appointments-header">
+    <h1>Lịch hẹn của tôi</h1>
+    <p>Theo dõi tất cả các lịch hẹn khám nha khoa của bạn tại đây.</p>
+  </section>
+
+  <section class="appointments-table-container">
+    <table class="appointments-table">
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Dịch vụ</th>
+          <th>Bác sĩ</th>
+          <th>Ngày</th>
+          <th>Giờ</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+          <!-- Lịch hẹn sẽ được render động ở đây -->
+        </tbody>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<!-- Modal sửa lịch hẹn -->
+<div id="editModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <span class="close" id="closeEditModal">&times;</span>
+    <h2>Sửa lịch hẹn</h2>
+    <form id="editForm">
+      <input type="hidden" id="editId" />
+      <label>Dịch vụ:</label>
+      <input type="text" id="editDichVu" disabled />
+      <label>Bác sĩ:</label>
+      <input type="text" id="editBacSi" disabled />
+      <label>Ngày:</label>
+      <input type="date" id="editNgay" required />
+      <label>Giờ:</label>
+      <input type="time" id="editGio" required />
+      <label>Ghi chú:</label>
+      <textarea id="editGhiChu"></textarea>
+      <button type="submit">Lưu thay đổi</button>
+    </form>
+  </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-container">
+      <div class="footer-section">
+        <h3>🦷 Phòng khám DentalCare</h3>
+        <p>Chăm sóc nụ cười của bạn mỗi ngày – chuyên nghiệp và tận tâm.</p>
+      </div>
+
+      <div class="footer-section">
+        <h4>📍 Liên hệ</h4>
+        <p>Địa chỉ: đường Điện Biên Phủ, phường Trà Vinh, tỉnh Vĩnh Long</p>
+        <p>Điện thoại: 0901 234 567</p>
+        <p>Email: thuong300150@gmail.com</p>
+      </div>
+
+      <div class="footer-section">
+        <h4>🕒 Giờ làm việc</h4>
+        <p>Thứ 2 - Thứ 6: 8h00 - 20h00</p>
+        <p>Thứ 7 - Chủ nhật: 8h00 - 18h00</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 DentalCare Clinic. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/pages/lichhen.js"></script>
+</body>
+</html>

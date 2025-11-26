@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quản lý khám răng miệng</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../../assets/css/layout.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/benhnhan.css" />
 </head>
 <body>
   <!-- Header -->
@@ -13,17 +15,17 @@
       🦷 <span>DentalCare</span>
     </div>
     <nav class="menu">
-      <a href="TrangChu.html">Trang chủ</a>
-      <a href="DichVu.html">Dịch vụ</a>
-      <a href="DatLich.html">Đặt lịch</a>
-      <a href="LichHen.html">Lịch hẹn của tôi</a>
-      <a href="HoSo.html">Hồ sơ khám</a>
-      <a href="DanhGia.html">Đánh giá</a>
+      <a href="trangchu.html">Trang chủ</a>
+      <a href="dichvu.html">Dịch vụ</a>
+      <a href="datlich.html">Đặt lịch</a>
+      <a href="lichhen.html">Lịch hẹn của tôi</a>
+      <a href="hosokham.html">Hồ sơ khám</a>
+      <a href="danhgia.html">Đánh giá</a>
     </nav>
   <div class="user">
     <!-- Icon người - dẫn đến hồ sơ cá nhân -->
      <span class="username-display"></span>
-     <a href="HoSoCaNhan.html" class="profile-icon" title="Hồ sơ cá nhân">
+     <a href="hosocanhan.html" class="profile-icon" title="Hồ sơ cá nhân">
       <svg xmlns="http://www.w3.org/2000/svg" height="26" width="26" fill="currentColor" viewBox="0 0 24 24">
         <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
       </svg>
@@ -31,17 +33,6 @@
     <button class="logout-btn">Đăng xuất</button>
   </div>
   </header>
-  <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const usernameDisplay = document.querySelector(".username-display");
-    const username = localStorage.getItem("username");
-
-    if (usernameDisplay && username) {
-      usernameDisplay.textContent = username;
-    }
-  });
-</script>
-  
   <!-- Nội dung trang -->
 <main class="home">
   <!-- Phần banner giới thiệu -->
@@ -90,9 +81,9 @@
 
       <div class="footer-section">
         <h4>📍 Liên hệ</h4>
-        <p>Địa chỉ: 123 Nguyễn Văn Linh, TP. Đà Nẵng</p>
+        <p>Địa chỉ: đường Điện Biên Phủ, phường Trà Vinh, tỉnh Vĩnh Long</p>
         <p>Điện thoại: 0901 234 567</p>
-        <p>Email: support@dentalcare.vn</p>
+        <p>Email: thuong300150@gmail.com</p>
       </div>
 
       <div class="footer-section">
@@ -106,56 +97,9 @@
       <p>© 2025 DentalCare Clinic. All rights reserved.</p>
     </div>
   </footer>
-  <script>
-  // Gán sự kiện click cho các khối "features"
-  document.addEventListener("DOMContentLoaded", () => {
-    const features = document.querySelectorAll(".feature");
 
-    features.forEach((feature) => {
-      const title = feature.querySelector("h3")?.textContent?.trim();
-
-      feature.style.cursor = "pointer"; // Thêm hiệu ứng con trỏ
-
-      feature.addEventListener("click", () => {
-        if (title === "Đặt lịch linh hoạt") {
-          window.location.href = "DatLich.html";
-        } else if (title === "Quản lý hồ sơ dễ dàng") {
-          window.location.href = "HoSo.html";
-        } else if (title === "Đánh giá bác sĩ") {
-          window.location.href = "DanhGia.html";
-        }
-      });
-    });
-  });
-</script>
-
-  <script>
-      document.addEventListener("DOMContentLoaded", () => {
-    const userId = localStorage.getItem("userId");
-    if (!userId) {
-      // Nếu chưa đăng nhập, tự động quay lại trang Đăng nhập
-      window.location.href = "DangNhap.html";
-    }
-  });
-  // Xử lý sự kiện đăng xuất
-  document.addEventListener("DOMContentLoaded", () => {
-    const logoutBtn = document.querySelector(".logout-btn");
-
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        const confirmLogout = confirm("Bạn có chắc chắn muốn đăng xuất không?");
-        if (confirmLogout) {
-          // Xóa thông tin người dùng khỏi localStorage
-          localStorage.removeItem("userId");
-          localStorage.removeItem("role");
-
-          // Chuyển hướng về trang đăng nhập
-          window.location.href = "DangNhap.html";
-        }
-      });
-    }
-  });
-</script>
-
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/pages/trangchu.js"></script>
 </body>
 </html>

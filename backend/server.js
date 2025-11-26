@@ -29,8 +29,8 @@ app.use("/api/danhgia", danhgiaRoutes);
 app.use("/api/benhnhan", benhnhanRoutes);
 // --- Trang mặc định: Đăng nhập ---
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "../frontend/DangNhap.html"));
+  res.sendFile(path.join(__dirname, "../frontend/pages/auth/dangnhap.html"));
 });
 
 const PORT = 5000;
-app.listen(PORT, () => console.log(`🚀 Server đang chạy tại http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`server đang chạy tại http://localhost:${PORT}`));

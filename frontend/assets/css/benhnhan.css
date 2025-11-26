@@ -1,0 +1,550 @@
+/* =========================================================
+   BENHNHAN.CSS - Styles riêng cho các trang bệnh nhân
+   ========================================================= */
+
+/* ================= TRANG CHỦ ================= */
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 60px 80px;
+  background: linear-gradient(135deg, #e0f4ff 0%, #f5f9ff 100%);
+  border-radius: 0 0 24px 24px;
+}
+
+.hero-text {
+  flex: 1;
+  padding-right: 40px;
+}
+
+.hero-text h1 {
+  font-size: 2rem;
+  color: #023e8a;
+  margin-bottom: 12px;
+}
+
+.hero-text p {
+  color: #444;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 16px;
+}
+
+.hero-img {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-img img {
+  max-width: 320px;
+  width: 100%;
+}
+
+.features {
+  display: flex;
+  justify-content: space-around;
+  gap: 40px;
+  padding: 60px 80px;
+  text-align: center;
+  background-color: white;
+  border-top: 1px solid #e3e3e3;
+}
+
+.feature {
+  flex: 1;
+  max-width: 280px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-radius: 12px;
+  padding: 20px 10px;
+}
+
+.feature:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.feature img {
+  width: 80px;
+  margin-bottom: 16px;
+}
+
+.feature h3 {
+  color: #0077b6;
+  margin-bottom: 8px;
+}
+
+.feature p {
+  color: #555;
+  line-height: 1.5;
+}
+
+/* ================= TRANG DỊCH VỤ ================= */
+.services-page {
+  padding: 60px 80px;
+  background-color: #f9fcff;
+}
+
+.services-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.services-header h1 {
+  color: #023e8a;
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.services-header p {
+  color: #555;
+  font-size: 1.05rem;
+  max-width: 720px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.services-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 30px;
+}
+
+/* ================= TRANG ĐẶT LỊCH ================= */
+.booking-page {
+  padding: 60px 80px;
+  background-color: #f9fcff;
+  min-height: 80vh;
+}
+
+.booking-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.booking-header h1 {
+  color: #023e8a;
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.booking-header p {
+  color: #555;
+  font-size: 1.05rem;
+}
+
+.booking-form-container {
+  display: flex;
+  justify-content: center;
+}
+
+.booking-form {
+  background-color: #ffffff;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 600px;
+}
+
+/* ================= TRANG LỊCH HẸN ================= */
+.appointments-page {
+  padding: 60px 80px;
+  background-color: #f9fcff;
+  min-height: 80vh;
+}
+
+.appointments-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.appointments-header h1 {
+  color: #023e8a;
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.appointments-header p {
+  color: #555;
+  font-size: 1.05rem;
+}
+
+.appointments-table-container {
+  overflow-x: auto;
+}
+
+/* ================= TRANG HỒ SƠ KHÁM ================= */
+.records-page {
+  padding: 60px 80px;
+  background-color: #f9fcff;
+  min-height: 80vh;
+}
+
+.records-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.records-header h1 {
+  color: #023e8a;
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.records-header p {
+  color: #555;
+  font-size: 1.05rem;
+}
+
+.records-table-container {
+  overflow-x: auto;
+}
+
+/* ================= TRANG CHI TIẾT HỒ SƠ ================= */
+.detail-page {
+  padding: 60px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 85vh;
+  background-color: #f5f9ff;
+}
+
+.detail-card {
+  width: 100%;
+  max-width: 900px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 36px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border-top: 6px solid #0077b6;
+  transition: all 0.3s ease;
+}
+
+.detail-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.detail-card h2 {
+  color: #023e8a;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.back-btn {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 8px 16px;
+  background-color: #0077b6;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background 0.25s;
+}
+
+.back-btn:hover {
+  background-color: #005f8f;
+}
+
+.section-title {
+  color: #0077b6;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 24px;
+  margin-bottom: 10px;
+  border-left: 4px solid #0077b6;
+  padding-left: 10px;
+}
+
+.detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.detail-row .label {
+  flex: 0 0 180px;
+  font-weight: 600;
+  color: #023e8a;
+}
+
+.detail-row .value {
+  flex: 1;
+  color: #333;
+  line-height: 1.5;
+}
+
+pre.hoso-text {
+  background: #f1f7ff;
+  border-left: 3px solid #0077b6;
+  padding: 10px 14px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  font-size: 0.95rem;
+}
+
+/* ================= TRANG ĐÁNH GIÁ ================= */
+.review-page {
+  padding: 60px 80px;
+  background-color: #f9fcff;
+  min-height: 80vh;
+}
+
+.review-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.review-header h1 {
+  color: #023e8a;
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.review-header p {
+  color: #555;
+  font-size: 1.05rem;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.review-rating {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.review-card textarea {
+  width: 100%;
+  border: 1px solid #c8d6e5;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 1rem;
+  resize: vertical;
+  height: 80px;
+  outline: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  margin-bottom: 16px;
+}
+
+.review-card textarea:focus {
+  border-color: #0077b6;
+  box-shadow: 0 0 4px rgba(0, 119, 182, 0.3);
+}
+
+.review-card .btn.primary {
+  display: block;
+  margin-left: auto;
+  margin-right: 0;
+}
+
+.review-content {
+  margin-top: 16px;
+}
+
+.review-content label {
+  font-weight: 600;
+  color: #023e8a;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.review-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  justify-content: flex-end;
+}
+
+/* ================= TRANG HỒ SƠ CÁ NHÂN ================= */
+.profile-page {
+  background-color: #f5fbff;
+  padding: 60px 80px;
+  min-height: 80vh;
+}
+
+.profile-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.profile-header h1 {
+  color: #023e8a;
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.profile-header p {
+  color: #555;
+  font-size: 1.05rem;
+}
+
+.profile-container {
+  display: flex;
+  justify-content: center;
+}
+
+.profile-form {
+  background: #ffffff;
+  width: 100%;
+  max-width: 600px;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ================= TRANG ĐĂNG NHẬP/ĐĂNG KÝ ================= */
+.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+}
+
+.login-box {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  width: 320px;
+}
+
+.login-box h2 {
+  color: #023e8a;
+  margin-bottom: 24px;
+}
+
+.login-box form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-box input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+.login-box button {
+  background-color: #0077b6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.login-box button:hover {
+  background-color: #005f86;
+}
+
+.login-box p {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  color: #333;
+}
+
+.login-box p a {
+  color: #0077b6;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.login-box p a:hover {
+  color: #0096c7;
+  text-decoration: underline;
+}
+
+.login-box label {
+  text-align: left;
+  font-weight: 600;
+  color: #023e8a;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .hero-buttons {
+    justify-content: center;
+  }
+
+  .hero-img {
+    margin-top: 24px;
+  }
+
+  .features {
+    flex-direction: column;
+    padding: 40px 20px;
+  }
+
+  .services-page,
+  .booking-page,
+  .appointments-page,
+  .records-page,
+  .review-page,
+  .profile-page {
+    padding: 40px 20px;
+  }
+
+  .booking-form,
+  .profile-form {
+    padding: 24px;
+  }
+
+  .appointments-table th,
+  .appointments-table td,
+  .records-table th,
+  .records-table td {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .detail-card {
+    padding: 24px;
+  }
+
+  .detail-row .label {
+    flex: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .service-card,
+  .review-card {
+    padding: 20px;
+  }
+}
