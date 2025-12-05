@@ -37,7 +37,7 @@
   <!-- Nội dung trang -->
 <main class="booking-page">
   <section class="booking-header">
-    <h1>Đặt lịch khám nha khoa</h1>
+    <h2>📅 Đặt Lịch Khám</h2>
     <p>Vui lòng chọn thông tin bên dưới để đặt lịch khám phù hợp với bạn.</p>
   </section>
 
@@ -48,42 +48,30 @@
         <label for="service">Chọn dịch vụ</label>
         <select id="service" name="service" required>
           <option value="">-- Chọn dịch vụ --</option>
-          <option>Khám tổng quát răng miệng</option>
-          <option>Tẩy trắng răng</option>
-          <option>Trám răng thẩm mỹ</option>
-          <option>Niềng răng - Chỉnh nha</option>
-          <option>Nhổ răng khôn</option>
         </select>
       </div>
 
       <!-- Chọn bác sĩ -->
       <div class="form-group">
         <label for="doctor">Chọn bác sĩ</label>
-        <select id="doctor" name="doctor" required>
+        <select id="doctor" name="doctor" required disabled>
           <option value="">-- Chọn bác sĩ --</option>
-          <option>Bác sĩ Nguyễn Văn A</option>
-          <option>Bác sĩ Trần Thị B</option>
-          <option>Bác sĩ Lê Văn C</option>
         </select>
       </div>
 
       <!-- Chọn ngày -->
       <div class="form-group">
         <label for="date">Chọn ngày khám</label>
-        <input type="date" id="date" name="date" required />
+        <select id="date" name="date" required disabled>
+          <option value="">-- Chọn ngày --</option>
+        </select>
       </div>
 
       <!-- Chọn giờ -->
       <div class="form-group">
         <label for="time">Chọn giờ khám</label>
-        <select id="time" name="time" required>
+        <select id="time" name="time" required disabled>
           <option value="">-- Chọn giờ --</option>
-          <option>08:00</option>
-          <option>09:30</option>
-          <option>11:00</option>
-          <option>14:00</option>
-          <option>15:30</option>
-          <option>17:00</option>
         </select>
       </div>
 
@@ -128,8 +116,6 @@
     </div>
   </footer>
 
-  <script src="../../assets/js/config.js"></script>
-  <script src="../../assets/js/auth.js"></script>
-  <script src="../../assets/js/pages/datlich.js"></script>
+  <script type="module" src="../../assets/js/pages/datlich.js"></script>
 </body>
 </html>

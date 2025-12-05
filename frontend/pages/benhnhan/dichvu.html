@@ -35,58 +35,32 @@
   </header>
 
   <main class="services-page">
-  <section class="services-header">
-    <h1>Dịch vụ nha khoa của chúng tôi</h1>
-    <p>Chúng tôi cung cấp đa dạng các dịch vụ chăm sóc răng miệng chuyên nghiệp, an toàn và tận tâm.</p>
-  </section>
+    <section class="services-header">
+      <h1>Dịch Vụ Nha Khoa</h1>
+      <p>Chúng tôi cung cấp đa dạng các dịch vụ chăm sóc răng miệng chuyên nghiệp</p>
+    </section>
 
-  <section class="services-list">
-    <!-- Dịch vụ 1 -->
-    <div class="service-card">
-      <img src="https://cdn-icons-png.flaticon.com/512/3565/3565858.png" alt="Khám tổng quát" />
-      <h3>Khám tổng quát răng miệng</h3>
-      <p>Kiểm tra sức khoẻ răng miệng toàn diện, phát hiện sớm các vấn đề răng, nướu.</p>
-      <span class="price">150.000đ</span>
-      <button class="btn primary">Đặt lịch ngay</button>
-    </div>
+    <!-- DROPDOWN MENU -->
+    <section class="services-menu-container">
+      <div class="dropdown-menu">
+        <button class="dropdown-btn">
+          <span id="selected-category">Tất cả dịch vụ</span>
+          <span class="dropdown-icon">▼</span>
+        </button>
+        <div class="dropdown-content">
+          <a href="#" data-category="all" class="active">Tất cả dịch vụ</a>
+          <a href="#" data-category="1">🔍 Khám tổng quát</a>
+          <a href="#" data-category="2">🦷 Điều trị</a>
+          <a href="#" data-category="3">✨ Thẩm mỹ</a>
+        </div>
+      </div>
+    </section>
 
-    <!-- Dịch vụ 2 -->
-    <div class="service-card">
-      <img src="https://cdn-icons-png.flaticon.com/512/4862/4862146.png" alt="Tẩy trắng răng" />
-      <h3>Tẩy trắng răng thẩm mỹ</h3>
-      <p>Giúp răng trắng sáng tự nhiên với công nghệ an toàn, không gây ê buốt.</p>
-      <span class="price">500.000đ</span>
-      <button class="btn primary">Đặt lịch ngay</button>
-    </div>
-
-    <!-- Dịch vụ 3 -->
-    <div class="service-card">
-      <img src="https://cdn-icons-png.flaticon.com/512/2706/2706950.png" alt="Trám răng" />
-      <h3>Trám răng thẩm mỹ</h3>
-      <p>Khắc phục lỗ sâu hoặc sứt mẻ, khôi phục hình dạng và chức năng răng.</p>
-      <span class="price">300.000đ</span>
-      <button class="btn primary">Đặt lịch ngay</button>
-    </div>
-
-    <!-- Dịch vụ 4 -->
-    <div class="service-card">
-      <img src="https://cdn-icons-png.flaticon.com/512/3712/3712473.png" alt="Niềng răng" />
-      <h3>Niềng răng - Chỉnh nha</h3>
-      <p>Giúp bạn có nụ cười tự tin với hàm răng đều đẹp bằng kỹ thuật niềng hiện đại.</p>
-      <span class="price">Liên hệ</span>
-      <button class="btn primary">Đặt lịch ngay</button>
-    </div>
-
-    <!-- Dịch vụ 5 -->
-    <div class="service-card">
-      <img src="https://cdn-icons-png.flaticon.com/512/3209/3209265.png" alt="Nhổ răng khôn" />
-      <h3>Nhổ răng khôn</h3>
-      <p>Thực hiện nhẹ nhàng, an toàn bởi đội ngũ bác sĩ chuyên khoa giàu kinh nghiệm.</p>
-      <span class="price">400.000đ</span>
-      <button class="btn primary">Đặt lịch ngay</button>
-    </div>
-  </section>
-</main>
+    <!-- DANH SÁCH DỊCH VỤ -->
+    <section class="services-grid" id="services-grid">
+      <div class="loading">Đang tải dịch vụ...</div>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="footer-container">

@@ -13,12 +13,12 @@ function checkAuth() {
   return true;
 }
 
-// Hiển thị username trên header
+// Hiển thị email trên header
 function displayUsername() {
   const usernameDisplay = document.querySelector('.username-display');
-  const username = localStorage.getItem('username');
-  if (usernameDisplay && username) {
-    usernameDisplay.textContent = username;
+  const email = localStorage.getItem('email');
+  if (usernameDisplay && email) {
+    usernameDisplay.textContent = email;
   }
 }
 
@@ -30,7 +30,7 @@ function setupLogout() {
       if (confirm('Bạn có chắc chắn muốn đăng xuất không?')) {
         localStorage.removeItem('userId');
         localStorage.removeItem('role');
-        localStorage.removeItem('username');
+        localStorage.removeItem('email');
         window.location.href = '../../pages/auth/dangnhap.html';
       }
     });

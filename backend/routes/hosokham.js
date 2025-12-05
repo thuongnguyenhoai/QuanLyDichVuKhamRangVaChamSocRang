@@ -22,7 +22,7 @@ router.get("/", (req, res) => {
 
   db.query(sql, (err, results) => {
     if (err) {
-      console.error("❌ Lỗi truy vấn hosokham:", err);
+      console.error(" Lỗi truy vấn hosokham:", err);
       return res.status(500).json({ message: "Lỗi truy vấn database", error: err });
     }
     res.json({ data: results });

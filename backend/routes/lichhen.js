@@ -3,20 +3,86 @@ import db from "../database/db.js";
 
 const router = express.Router();
 
+// 🟢 API: Lấy danh sách slots trống trong ca làm việc
+router.get("/slots-trong", (req, res) => {
+  const { id_bacsi, ngay, id_lichlamviec } = req.query;
+  
+  if (!id_bacsi || !ngay || !id_lichlamviec) {
+    return res.status(400).json({ message: "Thiếu thông tin: id_bacsi, ngay, id_lichlamviec" });
+  }
+  
+  // Lấy thông tin ca làm việc
+  const sqlCa = `SELECT gio_bat_dau, gio_ket_thuc FROM lich_lam_viec WHERE id = ?`;
+  
+  db.query(sqlCa, [id_lichlamviec], (err, caLamViec) => {
+    if (err || caLamViec.length === 0) {
+      return res.status(500).json({ message: "Không tìm thấy ca làm việc" });
+    }
+    
+    const { gio_bat_dau, gio_ket_thuc } = caLamViec[0];
+    
+    // Lấy các giờ đã đặt
+    const sqlDaDat = `
+      SELECT gio 
+      FROM lichhen 
+      WHERE id_bacsi = ? AND ngay = ? AND trang_thai != 'da_huy'
+    `;
+    
+    db.query(sqlDaDat, [id_bacsi, ngay], (err, lichDaDat) => {
+      if (err) {
+        return res.status(500).json({ message: "Lỗi truy vấn" });
+      }
+      
+      // Tạo danh sách slots (mỗi slot 30 phút)
+      const slots = [];
+      const gioDaDat = lichDaDat.map(row => row.gio);
+      
+      let [gio, phut] = gio_bat_dau.split(':').map(Number);
+      const [gioKetThuc, phutKetThuc] = gio_ket_thuc.split(':').map(Number);
+      
+      while (gio < gioKetThuc || (gio === gioKetThuc && phut < phutKetThuc)) {
+        const timeStr = `${String(gio).padStart(2, '0')}:${String(phut).padStart(2, '0')}:00`;
+        const available = !gioDaDat.includes(timeStr);
+        
+        slots.push({
+          gio: timeStr,
+          hien_thi: `${String(gio).padStart(2, '0')}:${String(phut).padStart(2, '0')}`,
+          available: available
+        });
+        
+        // Tăng 30 phút
+        phut += 30;
+        if (phut >= 60) {
+          gio += 1;
+          phut = 0;
+        }
+      }
+      
+      res.json({ success: true, data: slots });
+    });
+  });
+});
+
 // API đặt lịch mới
 router.post("/", (req, res) => {
-  const { id_benhnhan, id_bacsi, id_dichvu, ngay, gio, ghi_chu } = req.body;
+  const { id_benhnhan, id_bacsi, id_dichvu, id_lichlamviec, ngay, gio, ghi_chu } = req.body;
 
-  if (!id_benhnhan || !id_bacsi || !id_dichvu || !ngay || !gio) {
+  if (!id_benhnhan || !id_bacsi || !id_dichvu || !id_lichlamviec || !ngay || !gio) {
     return res.status(400).json({ message: "Thiếu thông tin bắt buộc!" });
   }
 
+  // Format ngày thành YYYY-MM-DD (loại bỏ timezone)
+  let formattedDate = ngay;
+  if (ngay.includes('T')) {
+    formattedDate = ngay.split('T')[0];
+  }
+
   const sql = `
-    INSERT INTO lichhen (id_benhnhan, id_bacsi, id_dichvu, ngay, gio, ghi_chu, trang_thai)
-    VALUES (?, ?, ?, ?, ?, ?, 'chờ xác nhận')
+    INSERT INTO lichhen (id_benhnhan, id_bacsi, id_dichvu, id_lichlamviec, ngay, gio, ghi_chu, trang_thai)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'Chờ xác nhận')
   `;
 
-  db.query(sql, [id_benhnhan, id_bacsi, id_dichvu, ngay, gio, ghi_chu], (err, result) => {
+  db.query(sql, [id_benhnhan, id_bacsi, id_dichvu, id_lichlamviec, formattedDate, gio, ghi_chu], (err, result) => {
     if (err) {
       console.error("❌ Lỗi khi thêm lịch hẹn:", err);
       return res.status(500).json({ message: "Lỗi máy chủ!" });
@@ -25,9 +91,7 @@ router.post("/", (req, res) => {
   });
 });
 
-export default router;
-
-// Lấy tất cả lịch hẹn của một bệnh nhân
+// 🟢 API: Lấy danh sách lịch hẹn của bệnh nhân
 router.get("/benhnhan/:id_benhnhan", (req, res) => {
   const { id_benhnhan } = req.params;
   const sql = `
@@ -42,33 +106,104 @@ router.get("/benhnhan/:id_benhnhan", (req, res) => {
     if (err) {
       return res.status(500).json({ message: "Lỗi server", error: err });
     }
-    res.json(result);
+    
+    // Format ngày về dạng YYYY-MM-DD cho tất cả records
+    const formattedResult = result.map(item => {
+      if (item.ngay instanceof Date) {
+        const year = item.ngay.getFullYear();
+        const month = String(item.ngay.getMonth() + 1).padStart(2, '0');
+        const day = String(item.ngay.getDate()).padStart(2, '0');
+        item.ngay = `${year}-${month}-${day}`;
+      }
+      return item;
+    });
+    
+    res.json(formattedResult);
   });
 });
 
-// Sửa lịch hẹn (chỉ cho phép sửa nếu trạng thái là 'chờ xác nhận')
+// 🟢 API: Lấy chi tiết 1 lịch hẹn để sửa
+router.get("/:id", (req, res) => {
+  const { id } = req.params;
+  
+  const sql = `
+    SELECT 
+      lh.id, lh.id_benhnhan, lh.id_bacsi, lh.id_dichvu, 
+      lh.id_lichlamviec, lh.ngay, lh.gio, lh.ghi_chu, lh.trang_thai,
+      bs.ho_ten AS ten_bacsi, dv.ten_dich_vu AS ten_dichvu
+    FROM lichhen lh
+    LEFT JOIN bacsi bs ON lh.id_bacsi = bs.id
+    LEFT JOIN dichvu dv ON lh.id_dichvu = dv.id
+    WHERE lh.id = ?
+  `;
+  
+  db.query(sql, [id], (err, results) => {
+    if (err) {
+      return res.status(500).json({ message: "Lỗi truy vấn", error: err });
+    }
+    
+    if (results.length === 0) {
+      return res.status(404).json({ message: "Không tìm thấy lịch hẹn" });
+    }
+    
+    // Format ngày về dạng YYYY-MM-DD để tránh lỗi timezone
+    const lichHen = results[0];
+    if (lichHen.ngay instanceof Date) {
+      const year = lichHen.ngay.getFullYear();
+      const month = String(lichHen.ngay.getMonth() + 1).padStart(2, '0');
+      const day = String(lichHen.ngay.getDate()).padStart(2, '0');
+      lichHen.ngay = `${year}-${month}-${day}`;
+    }
+    
+    res.json(lichHen);
+  });
+});
+
+// 🟢 API: Cập nhật lịch hẹn
 router.put("/:id", (req, res) => {
   const { id } = req.params;
-  const { id_bacsi, id_dichvu, ngay, gio, ghi_chu } = req.body;
-  // Chỉ cho phép sửa nếu trạng thái là 'chờ xác nhận'
-  const checkSql = "SELECT * FROM lichhen WHERE id = ? AND trang_thai = 'chờ xác nhận'";
+  const { id_dichvu, id_bacsi, id_lichlamviec, ngay, gio, ghi_chu } = req.body;
+  
+  if (!id_dichvu || !id_bacsi || !id_lichlamviec || !ngay || !gio) {
+    return res.status(400).json({ message: "Thiếu thông tin bắt buộc" });
+  }
+  
+  // Format ngày nếu có timezone
+  let ngayFormatted = ngay;
+  if (ngay.includes('T')) {
+    ngayFormatted = ngay.split('T')[0];
+  }
+  
+  // Kiểm tra chỉ cho phép sửa nếu đang chờ xác nhận
+  const checkSql = "SELECT * FROM lichhen WHERE id = ? AND trang_thai = 'Chờ xác nhận'";
   db.query(checkSql, [id], (err, rows) => {
     if (err) return res.status(500).json({ message: "Lỗi kiểm tra lịch hẹn", error: err });
     if (rows.length === 0) return res.status(400).json({ message: "Chỉ được sửa lịch hẹn khi đang chờ xác nhận!" });
-    const updateSql = `
-      UPDATE lichhen SET id_bacsi=?, id_dichvu=?, ngay=?, gio=?, ghi_chu=? WHERE id=?
+    
+    const sql = `
+      UPDATE lichhen 
+      SET id_dichvu = ?, id_bacsi = ?, id_lichlamviec = ?, ngay = ?, gio = ?, ghi_chu = ?
+      WHERE id = ?
     `;
-    db.query(updateSql, [id_bacsi, id_dichvu, ngay, gio, ghi_chu, id], (err2) => {
-      if (err2) return res.status(500).json({ message: "Lỗi cập nhật lịch hẹn", error: err2 });
+    
+    db.query(sql, [id_dichvu, id_bacsi, id_lichlamviec, ngayFormatted, gio, ghi_chu || null, id], (err, result) => {
+      if (err) {
+        return res.status(500).json({ message: "Lỗi cập nhật lịch hẹn", error: err });
+      }
+      
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ message: "Không tìm thấy lịch hẹn" });
+      }
+      
       res.json({ message: "Cập nhật lịch hẹn thành công!" });
     });
   });
 });
 
-// Hủy lịch hẹn (chỉ cho phép hủy nếu trạng thái là 'chờ xác nhận') và xóa khỏi CSDL
+// 🟢 API: Hủy lịch hẹn (xóa khỏi database)
 router.delete("/huy/:id", (req, res) => {
   const { id } = req.params;
-  const checkSql = "SELECT * FROM lichhen WHERE id = ? AND trang_thai = 'chờ xác nhận'";
+  const checkSql = "SELECT * FROM lichhen WHERE id = ? AND trang_thai = 'Chờ xác nhận'";
   db.query(checkSql, [id], (err, rows) => {
     if (err) return res.status(500).json({ message: "Lỗi kiểm tra lịch hẹn", error: err });
     if (rows.length === 0) return res.status(400).json({ message: "Chỉ được hủy lịch hẹn khi đang chờ xác nhận!" });
@@ -87,3 +222,5 @@ router.delete("/huy/:id", (req, res) => {
     });
   });
 });
+
+export default router;

@@ -2,7 +2,7 @@
    COMPONENTS.CSS - Buttons, Cards, Forms, Modal
    ========================================================= */
 
-/* ================= BUTTONS ================= */
+/* nút button */
 .btn {
   padding: 10px 20px;
   border-radius: 8px;
@@ -67,6 +67,24 @@
   transform: translateY(-2px) scale(1.04);
 }
 
+.btn-delete {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  margin-left: 4px;
+}
+
+.btn-delete:hover {
+  background-color: #c82333;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
 .btn-disabled {
   background-color: #ccc;
   color: #666;
@@ -74,6 +92,12 @@
   padding: 6px 14px;
   border-radius: 6px;
   cursor: not-allowed;
+}
+
+.text-muted {
+  color: #999;
+  font-size: 0.9rem;
+  font-style: italic;
 }
 
 .btn-detail {

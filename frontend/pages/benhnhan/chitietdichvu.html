@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết dịch vụ - DentalCare</title>
+    <link rel="stylesheet" href="../../assets/css/layout.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/benhnhan.css">
+</head>
+<body>
+    <!-- ========== HEADER ========== -->
+    <header class="navbar">
+        <div class="logo">
+            🦷 <span>DentalCare</span>
+        </div>
+        <nav class="menu">
+            <a href="trangchu.html">Trang chủ</a>
+            <a href="dichvu.html">Dịch vụ</a>
+            <a href="datlich.html">Đặt lịch</a>
+            <a href="lichhen.html">Lịch hẹn của tôi</a>
+            <a href="hosokham.html">Hồ sơ khám</a>
+            <a href="danhgia.html">Đánh giá</a>
+        </nav>
+        <div class="user">
+            <span class="username-display"></span>
+            <a href="hosocanhan.html" class="profile-icon" title="Hồ sơ cá nhân">
+                <svg xmlns="http://www.w3.org/2000/svg" height="26" width="26" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+                </svg>
+            </a>
+            <button class="logout-btn">Đăng xuất</button>
+        </div>
+    </header>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="service-detail-page">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="trangchu.html">Trang chủ</a>
+            <span>›</span>
+            <a href="dichvu.html">Dịch vụ</a>
+            <span>›</span>
+            <span id="breadcrumb-service">Chi tiết dịch vụ</span>
+        </div>
+
+        <!-- Service Detail Container -->
+        <div class="service-detail-container">
+            <!-- Left: Image & Quick Info -->
+            <div class="service-detail-left">
+                <div class="service-image-large">
+                    <img id="service-image" src="" alt="Dịch vụ">
+                </div>
+                <div class="service-quick-info">
+                    <div class="quick-info-item">
+                        <span class="icon">💰</span>
+                        <div class="info-content">
+                            <span class="label">Giá dịch vụ</span>
+                            <span class="value" id="service-price">-</span>
+                        </div>
+                    </div>
+                    <div class="quick-info-item">
+                        <span class="icon">⏱️</span>
+                        <div class="info-content">
+                            <span class="label">Thời gian</span>
+                            <span class="value" id="service-duration">-</span>
+                        </div>
+                    </div>
+                    <div class="quick-info-item">
+                        <span class="icon">📋</span>
+                        <div class="info-content">
+                            <span class="label">Loại dịch vụ</span>
+                            <span class="value" id="service-category">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Nút đặt lịch -->
+                <div class="service-cta-left">
+                    <button class="btn btn-primary btn-large" id="btn-book-service">
+                         Đặt lịch khám ngay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Service Details -->
+            <div class="service-detail-right">
+                <div class="service-header">
+                    <h1 id="service-name">Đang tải...</h1>
+                    <span class="service-badge" id="service-badge">Dịch vụ chất lượng</span>
+                </div>
+
+                <div class="service-description-section">
+                    <h2>Mô tả dịch vụ</h2>
+                    <p id="service-description">Đang tải thông tin...</p>
+                </div>
+
+                <div class="service-benefits-section">
+                    <h2>Lợi ích của dịch vụ</h2>
+                    <ul class="benefits-list">
+                        <li>✓ Kiểm tra và phát hiện sớm các vấn đề về răng miệng</li>
+                        <li>✓ Ngăn ngừa sâu răng và bệnh nha chu</li>
+                        <li>✓ Duy trì sức khỏe răng miệng tốt nhất</li>
+                        <li>✓ Tư vấn chăm sóc răng miệng tại nhà</li>
+                        <li>✓ Giảm chi phí điều trị trong tương lai</li>
+                    </ul>
+                </div>
+
+                <div class="service-process-section">
+                    <h2>Quy trình thực hiện</h2>
+                    <div class="process-steps">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3>Đăng ký và tiếp nhận</h3>
+                                <p>Bệnh nhân đăng ký khám, cung cấp thông tin cá nhân</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3>Thăm khám và kiểm tra</h3>
+                                <p>Bác sĩ kiểm tra tổng quát răng miệng, đánh giá tình trạng</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3>Tư vấn và kế hoạch</h3>
+                                <p>Bác sĩ tư vấn kết quả, đề xuất phương án điều trị nếu cần</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h3>Hẹn tái khám</h3>
+                                <p>Lên lịch tái khám định kỳ để theo dõi sức khỏe răng miệng</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctors Section -->
+        <div class="service-doctors-section">
+            <h2>Đội ngũ bác sĩ thực hiện dịch vụ</h2>
+            <p class="section-subtitle">Các bác sĩ có chuyên môn và kinh nghiệm với dịch vụ này</p>
+            <div class="doctors-grid" id="service-doctors-grid">
+                <p class="loading">Đang tải danh sách bác sĩ...</p>
+            </div>
+        </div>
+
+        <!-- Related Services -->
+        <div class="related-services-section">
+            <h2>Dịch vụ liên quan</h2>
+            <p class="section-subtitle">Các dịch vụ khác bạn có thể quan tâm</p>
+            <div class="services-grid" id="related-services-grid">
+                <p class="loading">Đang tải dịch vụ liên quan...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>🦷 DentalCare</h3>
+                <p>Chăm sóc nụ cười của bạn</p>
+            </div>
+            <div class="footer-section">
+                <h4>Liên hệ</h4>
+                <p>📞 1900-xxxx</p>
+                <p>📧 contact@dentalcare.vn</p>
+            </div>
+            <div class="footer-section">
+                <h4>Giờ làm việc</h4>
+                <p>Thứ 2 - Thứ 7: 8:00 - 20:00</p>
+                <p>Chủ nhật: 8:00 - 17:00</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 DentalCare. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/pages/chitietdichvu.js"></script>
+</body>
+</html>

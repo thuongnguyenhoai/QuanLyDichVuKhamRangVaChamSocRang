@@ -55,3 +55,6 @@ const SERVICE_MAP_REVERSE = Object.fromEntries(
 const DOCTOR_MAP_REVERSE = Object.fromEntries(
   Object.entries(DOCTOR_MAP).map(([k, v]) => [v, k])
 );
+
+// Export để sử dụng trong các file khác
+export { API_URL, API_ENDPOINTS, SERVICE_MAP, DOCTOR_MAP, SERVICE_MAP_REVERSE, DOCTOR_MAP_REVERSE };

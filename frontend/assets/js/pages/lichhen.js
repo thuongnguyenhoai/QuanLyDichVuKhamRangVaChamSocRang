@@ -47,19 +47,31 @@ function renderLichHen(list) {
     let statusClass = '';
     let actionBtns = '';
     
-    if (item.trang_thai === 'chờ xác nhận') {
-      statusClass = 'pending';
-      actionBtns = `<button class="btn-edit" data-id="${item.id}">Sửa</button> <button class="btn-cancel" data-id="${item.id}">Hủy</button>`;
-    } else if (item.trang_thai === 'đã xác nhận') {
-      statusClass = 'confirmed';
-      actionBtns = '<button class="btn-disabled" disabled>Đã xác nhận</button>';
-    } else if (item.trang_thai === 'đã khám') {
-      statusClass = 'done';
-      actionBtns = '<button class="btn-disabled" disabled>Đã khám</button>';
-    } else if (item.trang_thai === 'đã hủy') {
-      statusClass = 'canceled';
-      actionBtns = '<button class="btn-disabled" disabled>Đã hủy</button>';
+    // Xác định class CSS cho trạng thái
+    const statusKey = item.trang_thai.toLowerCase().replace(/\s+/g, '-');
+    statusClass = `status-badge status-${statusKey}`;
+    
+    // Xác định nút thao tác theo trạng thái (database dùng chữ hoa đầu)
+    const status = item.trang_thai.trim();
+    
+    if (status === 'Chờ xác nhận') {
+      actionBtns = `
+        <button class="btn-edit" data-id="${item.id}" title="Sửa lịch hẹn"> Sửa</button>
+        <button class="btn-delete" data-id="${item.id}" title="Hủy lịch hẹn"> Hủy</button>
+      `;
+    } else if (status === 'Đã xác nhận') {
+      actionBtns = '<span class="text-muted">Không thể thao tác</span>';
+    } else if (status === 'Đã khám') {
+      actionBtns = '<span class="text-muted">Đã hoàn thành</span>';
+    } else if (status === 'Đã hủy') {
+      actionBtns = '<span class="text-muted">Đã hủy</span>';
+    } else {
+      // Debug: hiển thị trạng thái thực tế nếu không khớp
+      actionBtns = `<span class="text-muted">${item.trang_thai}</span>`;
     }
+    
+    // Capitalize first letter
+    const displayStatus = item.trang_thai.charAt(0).toUpperCase() + item.trang_thai.slice(1);
     
     tbody.innerHTML += `
       <tr>
@@ -68,7 +80,7 @@ function renderLichHen(list) {
         <td>${item.ten_bacsi}</td>
         <td>${formatDate(item.ngay)}</td>
         <td>${formatTime(item.gio)}</td>
-        <td><span class="status ${statusClass}">${item.trang_thai.charAt(0).toUpperCase() + item.trang_thai.slice(1)}</span></td>
+        <td><span class="${statusClass}">${displayStatus}</span></td>
         <td>${actionBtns}</td>
       </tr>
     `;
@@ -89,10 +101,10 @@ function addActionListeners() {
   });
   
   // Nút hủy
-  document.querySelectorAll('.btn-cancel').forEach(btn => {
+  document.querySelectorAll('.btn-delete').forEach(btn => {
     btn.onclick = async () => {
       const id = btn.getAttribute('data-id');
-      if (confirm('Bạn chắc chắn muốn hủy lịch hẹn này? Lịch hẹn sẽ bị xóa hoàn toàn!')) {
+      if (confirm('⚠️ Bạn chắc chắn muốn HỦY lịch hẹn này?\n\nLịch hẹn sẽ chuyển sang trạng thái Đã hủy!')) {
         try {
           const res = await fetch(`http://localhost:5000/api/lichhen/huy/${id}`, { 
             method: 'DELETE' 
@@ -100,7 +112,7 @@ function addActionListeners() {
           const data = await res.json();
           
           if (res.ok) {
-            alert('✅ ' + data.message);
+            alert('✅ Đã hủy lịch hẹn thành công!');
             fetchLichHen();
           } else {
             alert('❌ ' + data.message);

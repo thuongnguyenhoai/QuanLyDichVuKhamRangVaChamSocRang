@@ -1,188 +1,452 @@
 // ============================================
-// DATLICH.JS - Xử lý toàn bộ logic đặt lịch
+// DATLICH.JS - Xử lý form đặt lịch với API mới
 // ============================================
+
+import { API_URL } from "../config.js";
+
+// Lưu trữ dữ liệu cho việc đặt lịch
+let selectedShiftId = null;
+let workSchedulesByDate = {}; // Map ngày -> id_lichlamviec
+let editMode = false; // Chế độ sửa
+let editLichHenId = null; // ID lịch hẹn đang sửa
 
 document.addEventListener('DOMContentLoaded', async () => {
   initPageAuth();
-  await loadFormData();
+  
+  // Kiểm tra xem có đang sửa không
+  editLichHenId = localStorage.getItem('editLichHenId');
+  if (editLichHenId) {
+    editMode = true;
+    localStorage.removeItem('editLichHenId'); // Xóa sau khi lấy
+  }
+  
+  await loadServices();
+  
+  // Nếu đang sửa, load dữ liệu cũ
+  if (editMode) {
+    await loadEditData(editLichHenId);
+  }
+  
   setupFormHandlers();
 });
 
-// Load dữ liệu nếu đang sửa lịch
-async function loadFormData() {
-  const selectedService = localStorage.getItem('selectedService');
-  const editLichHenId = localStorage.getItem('editLichHenId');
-  const serviceSelect = document.getElementById('service');
-  const doctorSelect = document.getElementById('doctor');
-  const dateInput = document.getElementById('date');
-  const timeSelect = document.getElementById('time');
-  const noteInput = document.getElementById('note');
-
-  // Nếu có dịch vụ được chọn từ trang dịch vụ
-  if (selectedService) {
-    for (let opt of serviceSelect.options) {
-      if (opt.textContent.trim() === selectedService) {
-        opt.selected = true;
-        break;
-      }
-    }
-    localStorage.removeItem('selectedService');
+// Kiểm tra đăng nhập
+function initPageAuth() {
+  const userId = localStorage.getItem("userId");
+  const role = localStorage.getItem("role");
+  
+  if (!userId || role !== "benhnhan") {
+    alert("Vui lòng đăng nhập bằng tài khoản bệnh nhân!");
+    window.location.href = "../auth/dangnhap.html";
+    return;
   }
 
-  // Nếu là sửa lịch hẹn thì load dữ liệu cũ
-  if (editLichHenId) {
-    try {
-      const userId = localStorage.getItem('userId');
-      const res = await fetch(`http://localhost:5000/api/lichhen/benhnhan/${userId}`);
-      const data = await res.json();
-      const lich = data.find(l => l.id == editLichHenId);
-      
-      if (lich) {
-        // Gán lại giá trị cho form
-        for (let opt of serviceSelect.options) {
-          if (opt.textContent.trim() === lich.ten_dich_vu) {
-            opt.selected = true;
-            break;
-          }
-        }
-        for (let opt of doctorSelect.options) {
-          if (opt.textContent.trim() === 'Bác sĩ ' + lich.ten_bacsi) {
-            opt.selected = true;
-            break;
-          }
-        }
-        dateInput.value = lich.ngay;
-        timeSelect.value = lich.gio ? lich.gio.slice(0, 5) : '';
-        noteInput.value = lich.ghi_chu || '';
-      }
-    } catch (err) {
-      alert('❌ Không thể tải dữ liệu lịch hẹn để sửa!');
-      console.error(err);
+  // Hiển thị email
+  const email = localStorage.getItem("email");
+  if (email) {
+    const usernameDisplay = document.querySelector(".username-display");
+    if (usernameDisplay) {
+      usernameDisplay.textContent = email;
     }
+  }
+  
+  // Logout handler
+  const logoutBtn = document.querySelector(".logout-btn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "../auth/dangnhap.html";
+    });
   }
 }
 
-// Xử lý submit form
+// Load dữ liệu lịch hẹn cũ khi sửa
+async function loadEditData(lichHenId) {
+  try {
+    const response = await fetch(`${API_URL}/lichhen/${lichHenId}`);
+    if (!response.ok) {
+      alert("❌ Không tìm thấy lịch hẹn!");
+      window.location.href = "lichhen.html";
+      return;
+    }
+    
+    const lichHen = await response.json();
+    
+    // Hiển thị tiêu đề chế độ sửa
+    const formTitle = document.querySelector('h2');
+    if (formTitle) {
+      formTitle.textContent = '📝 Sửa Lịch Hẹn';
+    }
+    
+    // Đổi text nút submit
+    const submitBtn = document.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.textContent = '💾 Cập Nhật';
+    }
+    
+    // Set giá trị các field
+    document.getElementById("service").value = lichHen.id_dichvu;
+    
+    // Load danh sách bác sĩ theo dịch vụ
+    await loadDoctorsByService(lichHen.id_dichvu);
+    document.getElementById("doctor").value = lichHen.id_bacsi;
+    
+    // Load danh sách ngày theo bác sĩ
+    await loadWorkingDates(lichHen.id_bacsi);
+    
+    // Format ngày đúng (tránh lệch timezone)
+    let formattedDate = lichHen.ngay;
+    if (formattedDate.includes('T')) {
+      formattedDate = formattedDate.split('T')[0];
+    }
+    
+    // Thêm ngày cũ vào dropdown nếu không có trong danh sách
+    const dateSelect = document.getElementById("date");
+    const dateExists = Array.from(dateSelect.options).some(opt => opt.value === formattedDate);
+    if (!dateExists) {
+      const option = document.createElement("option");
+      // Parse ngày theo local time (không dùng UTC)
+      const [year, month, day] = formattedDate.split('-').map(Number);
+      const date = new Date(year, month - 1, day);
+      option.value = formattedDate;
+      option.textContent = date.toLocaleDateString("vi-VN", {
+        weekday: "long",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }) + " (Ngày đã đặt)";
+      dateSelect.appendChild(option);
+      dateSelect.disabled = false;
+    }
+    
+    document.getElementById("date").value = formattedDate;
+    
+    // Load giờ khám với giờ cũ
+    await loadTimeSlots(lichHen.id_bacsi, formattedDate, lichHen.gio, lichHen.id_lichlamviec);
+    document.getElementById("time").value = lichHen.gio;
+    
+    // Set ghi chú
+    if (lichHen.ghi_chu) {
+      document.getElementById("note").value = lichHen.ghi_chu;
+    }
+    
+    // Lưu id_lichlamviec
+    selectedShiftId = lichHen.id_lichlamviec;
+    
+  } catch (error) {
+    console.error("Lỗi khi load dữ liệu sửa:", error);
+    alert("❌ Không thể tải dữ liệu lịch hẹn!");
+    window.location.href = "lichhen.html";
+  }
+}
+
+// Load danh sách dịch vụ
+async function loadServices() {
+  try {
+    const response = await fetch(`${API_URL}/dichvu`);
+    const result = await response.json();
+
+    if (result.success) {
+      const serviceSelect = document.getElementById("service");
+      serviceSelect.innerHTML = '<option value="">-- Chọn dịch vụ --</option>';
+
+      result.data.forEach((service) => {
+        const option = document.createElement("option");
+        option.value = service.id;
+        option.textContent = `${service.ten_dich_vu} - ${parseInt(service.gia).toLocaleString()}đ`;
+        serviceSelect.appendChild(option);
+      });
+    }
+  } catch (error) {
+    console.error("Lỗi khi tải dịch vụ:", error);
+    alert("Không thể tải danh sách dịch vụ!");
+  }
+}
+
+// Load bác sĩ theo dịch vụ đã chọn
+async function loadDoctorsByService(serviceId) {
+  const doctorSelect = document.getElementById("doctor");
+  doctorSelect.innerHTML = '<option value="">-- Chọn bác sĩ --</option>';
+  doctorSelect.disabled = true;
+  
+  // Reset các trường phụ thuộc
+  document.getElementById("date").innerHTML = '<option value="">-- Chọn ngày --</option>';
+  document.getElementById("date").disabled = true;
+  document.getElementById("time").innerHTML = '<option value="">-- Chọn giờ --</option>';
+  document.getElementById("time").disabled = true;
+  
+  try {
+    const response = await fetch(`${API_URL}/dichvu/${serviceId}/bacsi`);
+    const result = await response.json();
+
+    if (result.success && result.data.length > 0) {
+      result.data.forEach((doctor) => {
+        const option = document.createElement("option");
+        option.value = doctor.id;
+        option.textContent = `${doctor.ho_ten} - ${doctor.chuyen_khoa}`;
+        doctorSelect.appendChild(option);
+      });
+      
+      doctorSelect.disabled = false;
+    } else {
+      alert("Không có bác sĩ nào phụ trách dịch vụ này!");
+    }
+  } catch (error) {
+    console.error("Lỗi khi tải bác sĩ:", error);
+    alert("Không thể tải danh sách bác sĩ!");
+  }
+}
+
+// Load ngày làm việc của bác sĩ
+async function loadWorkingDates(doctorId) {
+  const dateSelect = document.getElementById("date");
+  dateSelect.innerHTML = '<option value="">-- Chọn ngày --</option>';
+  dateSelect.disabled = true;
+  
+  // Reset trường giờ
+  document.getElementById("time").innerHTML = '<option value="">-- Chọn giờ --</option>';
+  document.getElementById("time").disabled = true;
+  
+  // Reset workSchedulesByDate
+  workSchedulesByDate = {};
+  
+  try {
+    const response = await fetch(`${API_URL}/lich-lam-viec/bacsi/${doctorId}`);
+    const result = await response.json();
+
+    if (result.success && result.data.length > 0) {
+      // Nhóm lịch làm việc theo ngày
+      const dateMap = {};
+      result.data.forEach((schedule) => {
+        const dateKey = schedule.ngay;
+        if (!dateMap[dateKey]) {
+          dateMap[dateKey] = [];
+        }
+        dateMap[dateKey].push(schedule);
+      });
+
+      // Thêm các ngày vào select và lưu id_lichlamviec
+      Object.keys(dateMap).sort().forEach((dateKey) => {
+        const option = document.createElement("option");
+        
+        // Parse ngày theo local time để tránh lệch timezone
+        const [year, month, day] = dateKey.split('-').map(Number);
+        const date = new Date(year, month - 1, day);
+        
+        option.value = dateKey;
+        option.textContent = date.toLocaleDateString("vi-VN", {
+          weekday: "long",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+        dateSelect.appendChild(option);
+        
+        // Lưu id_lichlamviec cho ngày này (lấy ca đầu tiên)
+        workSchedulesByDate[dateKey] = dateMap[dateKey];
+      });
+      
+      dateSelect.disabled = false;
+    } else {
+      alert("Bác sĩ này chưa có lịch làm việc!");
+    }
+  } catch (error) {
+    console.error("Lỗi khi tải ngày làm việc:", error);
+    alert("Không thể tải danh sách ngày!");
+  }
+}
+
+// Load slots giờ trống theo ngày và bác sĩ
+async function loadTimeSlots(doctorId, selectedDate, currentTime = null, currentShiftId = null) {
+  const timeSelect = document.getElementById("time");
+  timeSelect.innerHTML = '<option value="">-- Chọn giờ --</option>';
+  timeSelect.disabled = true;
+  
+  // Lấy tất cả ca làm việc trong ngày đã chọn
+  const schedules = workSchedulesByDate[selectedDate];
+  if (!schedules || schedules.length === 0) {
+    // Nếu đang edit và có thông tin cũ, vẫn cho phép giữ nguyên
+    if (currentTime && currentShiftId) {
+      const option = document.createElement("option");
+      option.value = currentTime;
+      option.textContent = currentTime.substring(0, 5) + " (Giờ đã đặt)";
+      option.dataset.shiftId = currentShiftId;
+      timeSelect.appendChild(option);
+      timeSelect.disabled = false;
+      selectedShiftId = currentShiftId;
+      return;
+    }
+    alert("Không có lịch làm việc cho ngày này!");
+    return;
+  }
+  
+  try {
+    // Lấy slots cho tất cả các ca trong ngày
+    const allSlots = [];
+    
+    for (const schedule of schedules) {
+      const response = await fetch(
+        `${API_URL}/lichhen/slots-trong?id_bacsi=${doctorId}&ngay=${selectedDate}&id_lichlamviec=${schedule.id}`
+      );
+      const result = await response.json();
+      
+      if (result.success && result.data.length > 0) {
+        result.data.forEach(slot => {
+          allSlots.push({
+            ...slot,
+            id_lichlamviec: schedule.id
+          });
+        });
+      }
+    }
+    
+    // Sắp xếp theo thời gian
+    allSlots.sort((a, b) => a.gio.localeCompare(b.gio));
+    
+    // Nếu đang edit, thêm giờ hiện tại vào đầu danh sách
+    if (currentTime && currentShiftId) {
+      const option = document.createElement("option");
+      option.value = currentTime;
+      option.textContent = currentTime.substring(0, 5) + " (Giờ hiện tại)";
+      option.dataset.shiftId = currentShiftId;
+      timeSelect.appendChild(option);
+    }
+    
+    // Thêm các slot còn trống vào select
+    allSlots.forEach((slot) => {
+      if (slot.available) {
+        const option = document.createElement("option");
+        option.value = slot.gio;
+        option.textContent = slot.hien_thi;
+        option.dataset.shiftId = slot.id_lichlamviec;
+        timeSelect.appendChild(option);
+      }
+    });
+    
+    if (timeSelect.options.length > 1) {
+      timeSelect.disabled = false;
+    } else {
+      alert("Không có slot trống cho ngày này!");
+    }
+  } catch (error) {
+    console.error("Lỗi khi tải slots:", error);
+    alert("Không thể tải danh sách giờ!");
+  }
+}
+
+// Setup event handlers
 function setupFormHandlers() {
   const form = document.querySelector('.booking-form');
   
+  // Khi chọn dịch vụ
+  document.getElementById("service").addEventListener("change", (e) => {
+    const serviceId = e.target.value;
+    if (serviceId) {
+      loadDoctorsByService(serviceId);
+    }
+  });
+  
+  // Khi chọn bác sĩ
+  document.getElementById("doctor").addEventListener("change", (e) => {
+    const doctorId = e.target.value;
+    if (doctorId) {
+      loadWorkingDates(doctorId);
+    }
+  });
+  
+  // Khi chọn ngày
+  document.getElementById("date").addEventListener("change", (e) => {
+    const date = e.target.value;
+    const doctorId = document.getElementById("doctor").value;
+    if (date && doctorId) {
+      loadTimeSlots(doctorId, date);
+    }
+  });
+  
+  // Khi chọn giờ, lưu id_lichlamviec
+  document.getElementById("time").addEventListener("change", (e) => {
+    const selectedOption = e.target.options[e.target.selectedIndex];
+    if (selectedOption && selectedOption.dataset.shiftId) {
+      selectedShiftId = selectedOption.dataset.shiftId;
+    }
+  });
+  
+  // Submit form
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    
-    // Validate
-    if (!validateForm()) return;
-    
-    // Lấy dữ liệu form
-    const formData = getFormData();
-    
-    // Gửi API
-    const editId = localStorage.getItem('editLichHenId');
-    const success = editId 
-      ? await updateAppointment(editId, formData)
-      : await createAppointment(formData);
-    
-    if (success) {
-      alert('✅ Thành công!');
-      localStorage.removeItem('editLichHenId');
-      window.location.href = 'lichhen.html';
-    }
+    await submitBooking();
   });
 }
 
-// Validate form
-function validateForm() {
-  const service = document.getElementById('service').value;
-  const doctor = document.getElementById('doctor').value;
-  const date = document.getElementById('date').value;
-  const time = document.getElementById('time').value;
+// Submit booking
+async function submitBooking() {
+  const userId = localStorage.getItem("userId");
+  const serviceId = document.getElementById("service").value;
+  const doctorId = document.getElementById("doctor").value;
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+  const note = document.getElementById("note").value.trim();
   
-  if (!service || !doctor || !date || !time) {
-    alert('⚠️ Vui lòng điền đầy đủ thông tin!');
-    return false;
+  // Validation
+  if (!serviceId || !doctorId || !date || !time) {
+    alert("⚠️ Vui lòng điền đầy đủ thông tin!");
+    return;
   }
   
-  // Kiểm tra ngày không được trong quá khứ
-  const selectedDate = new Date(date);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
-  if (selectedDate < today) {
-    alert('⚠️ Ngày khám phải từ hôm nay trở đi!');
-    return false;
+  if (!selectedShiftId) {
+    alert("⚠️ Không tìm thấy ca làm việc. Vui lòng chọn lại giờ khám!");
+    return;
   }
   
-  return true;
-}
-
-// Lấy dữ liệu từ form
-function getFormData() {
-  const serviceMap = {
-    'Khám tổng quát răng miệng': 1,
-    'Tẩy trắng răng': 2,
-    'Tẩy trắng răng thẩm mỹ': 2,
-    'Trám răng thẩm mỹ': 3,
-    'Niềng răng - Chỉnh nha': 4,
-    'Nhổ răng khôn': 5
+  // Đảm bảo ngày ở định dạng YYYY-MM-DD (không bị lệch timezone)
+  const formattedDate = date.includes('T') ? date.split('T')[0] : date;
+  
+  const bookingData = {
+    id_benhnhan: parseInt(userId),
+    id_bacsi: parseInt(doctorId),
+    id_dichvu: parseInt(serviceId),
+    id_lichlamviec: parseInt(selectedShiftId),
+    ngay: formattedDate,
+    gio: time,
+    ghi_chu: note,
   };
   
-  const doctorMap = {
-    'Bác sĩ Nguyễn Văn A': 1,
-    'Bác sĩ Trần Thị B': 2,
-    'Bác sĩ Lê Văn C': 3
-  };
-  
-  return {
-    id_benhnhan: localStorage.getItem('userId'),
-    id_dichvu: serviceMap[document.getElementById('service').value],
-    id_bacsi: doctorMap[document.getElementById('doctor').value],
-    ngay: document.getElementById('date').value,
-    gio: document.getElementById('time').value,
-    ghi_chu: document.getElementById('note').value.trim()
-  };
-}
-
-// Tạo lịch hẹn mới
-async function createAppointment(data) {
   try {
-    const res = await fetch('http://localhost:5000/api/lichhen', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
+    let response, result;
     
-    if (!res.ok) {
-      const err = await res.json();
-      alert('❌ ' + err.message);
-      return false;
+    if (editMode && editLichHenId) {
+      // Chế độ sửa - gọi API PUT
+      response = await fetch(`${API_URL}/lichhen/${editLichHenId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bookingData),
+      });
+      result = await response.json();
+      
+      if (response.ok) {
+        alert("✅ Cập nhật lịch hẹn thành công!");
+        window.location.href = "lichhen.html";
+      } else {
+        alert("❌ " + result.message);
+      }
+    } else {
+      // Chế độ tạo mới - gọi API POST
+      response = await fetch(`${API_URL}/lichhen`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bookingData),
+      });
+      result = await response.json();
+      
+      if (response.ok) {
+        alert("✅ Đặt lịch thành công! Vui lòng chờ xác nhận từ phòng khám.");
+        window.location.href = "lichhen.html";
+      } else {
+        alert("❌ " + result.message);
+      }
     }
-    
-    return true;
-  } catch (err) {
-    alert('❌ Lỗi kết nối server!');
-    console.error(err);
-    return false;
-  }
-}
-
-// Cập nhật lịch hẹn
-async function updateAppointment(id, data) {
-  try {
-    const res = await fetch(`http://localhost:5000/api/lichhen/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    
-    if (!res.ok) {
-      const err = await res.json();
-      alert('❌ ' + err.message);
-      return false;
-    }
-    
-    return true;
-  } catch (err) {
-    alert('❌ Lỗi kết nối server!');
-    console.error(err);
-    return false;
+  } catch (error) {
+    console.error("Lỗi khi xử lý lịch hẹn:", error);
+    alert("Lỗi kết nối! Vui lòng thử lại.");
   }
 }

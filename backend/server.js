@@ -8,8 +8,9 @@ import lichhenRoutes from "./routes/lichhen.js";
 import hosokhamRoutes from "./routes/hosokham.js";
 import danhgiaRoutes from "./routes/danhgia.js";
 import benhnhanRoutes from "./routes/benhnhan.js";
-
-
+import bacsiRoutes from "./routes/bacsi.js";
+import dichvuRoutes from "./routes/dichvu.js";
+import lichlamviecRoutes from "./routes/lichlamviec.js";
 
 const app = express();
 app.use(cors());
@@ -27,6 +28,9 @@ app.use("/api/lichhen", lichhenRoutes);
 app.use("/api/hosokham", hosokhamRoutes);
 app.use("/api/danhgia", danhgiaRoutes);
 app.use("/api/benhnhan", benhnhanRoutes);
+app.use("/api/bacsi", bacsiRoutes);
+app.use("/api/dichvu", dichvuRoutes);
+app.use("/api/lich-lam-viec", lichlamviecRoutes);
 // --- Trang mặc định: Đăng nhập ---
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "../frontend/pages/auth/dangnhap.html"));
