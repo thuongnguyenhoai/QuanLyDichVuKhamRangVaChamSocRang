@@ -376,6 +376,27 @@ function setupFormHandlers() {
     e.preventDefault();
     await submitBooking();
   });
+  
+  // Nút hủy bỏ
+  const cancelBtn = document.getElementById('cancelBtn');
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => {
+      if (editMode) {
+        // Nếu đang sửa, hỏi xác nhận trước khi quay lại
+        if (confirm('⚠️ Bạn có chắc muốn hủy bỏ việc sửa lịch hẹn?\n\nCác thay đổi sẽ không được lưu!')) {
+          window.location.href = 'lichhen.html';
+        }
+      } else {
+        // Nếu đang đặt lịch mới, reset form
+        form.reset();
+        // Reset các select về trạng thái ban đầu
+        document.getElementById("doctor").disabled = true;
+        document.getElementById("date").disabled = true;
+        document.getElementById("time").disabled = true;
+        selectedShiftId = null;
+      }
+    });
+  }
 }
 
 // Submit booking

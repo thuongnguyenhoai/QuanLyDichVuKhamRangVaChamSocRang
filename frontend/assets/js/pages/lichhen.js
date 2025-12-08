@@ -60,11 +60,17 @@ function renderLichHen(list) {
         <button class="btn-delete" data-id="${item.id}" title="Hủy lịch hẹn"> Hủy</button>
       `;
     } else if (status === 'Đã xác nhận') {
-      actionBtns = '<span class="text-muted">Không thể thao tác</span>';
+      actionBtns = `
+        <button class="btn-detail" data-id="${item.id}" title="Xem chi tiết">Chi tiết</button>
+      `;
     } else if (status === 'Đã khám') {
-      actionBtns = '<span class="text-muted">Đã hoàn thành</span>';
+      actionBtns = `
+        <button class="btn-view-record" data-id="${item.id}" title="Xem hồ sơ khám">Xem hồ sơ</button>
+      `;
     } else if (status === 'Đã hủy') {
-      actionBtns = '<span class="text-muted">Đã hủy</span>';
+      actionBtns = `
+        <button class="btn-remove" data-id="${item.id}" title="Xóa khỏi danh sách">Xóa</button>
+      `;
     } else {
       // Debug: hiển thị trạng thái thực tế nếu không khớp
       actionBtns = `<span class="text-muted">${item.trang_thai}</span>`;
@@ -107,7 +113,7 @@ function addActionListeners() {
       if (confirm('⚠️ Bạn chắc chắn muốn HỦY lịch hẹn này?\n\nLịch hẹn sẽ chuyển sang trạng thái Đã hủy!')) {
         try {
           const res = await fetch(`http://localhost:5000/api/lichhen/huy/${id}`, { 
-            method: 'DELETE' 
+            method: 'PUT' 
           });
           const data = await res.json();
           
@@ -124,4 +130,127 @@ function addActionListeners() {
       }
     };
   });
+  
+  // Nút xem chi tiết (Đã xác nhận)
+  document.querySelectorAll('.btn-detail').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.getAttribute('data-id');
+      await showDetailModal(id);
+    };
+  });
+  
+  // Nút xem hồ sơ khám (Đã khám)
+  document.querySelectorAll('.btn-view-record').forEach(btn => {
+    btn.onclick = () => {
+      window.location.href = 'hosokham.html';
+    };
+  });
+  
+  // Nút xóa lịch hẹn đã hủy
+  document.querySelectorAll('.btn-remove').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.getAttribute('data-id');
+      if (confirm('Bạn có chắc chắn muốn xóa lịch hẹn này khỏi danh sách?\n\nHành động này không thể hoàn tác!')) {
+        try {
+          const res = await fetch(`http://localhost:5000/api/lichhen/xoa/${id}`, { 
+            method: 'DELETE' 
+          });
+          const data = await res.json();
+          
+          if (res.ok) {
+            alert('✅ Đã xóa lịch hẹn thành công!');
+            fetchLichHen();
+          } else {
+            alert('❌ ' + data.message);
+          }
+        } catch (error) {
+          alert('❌ Lỗi kết nối server!');
+          console.error(error);
+        }
+      }
+    };
+  });
+}
+
+// Hiển thị modal chi tiết lịch hẹn
+async function showDetailModal(lichHenId) {
+  try {
+    const res = await fetch(`http://localhost:5000/api/lichhen/${lichHenId}`);
+    if (!res.ok) {
+      alert('❌ Không thể tải thông tin lịch hẹn!');
+      return;
+    }
+    
+    const lichHen = await res.json();
+    
+    // Format ngày
+    const [year, month, day] = lichHen.ngay.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    const ngayFormatted = date.toLocaleDateString('vi-VN', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    
+    // Format giờ
+    const gioFormatted = lichHen.gio.substring(0, 5);
+    
+    const modalHTML = `
+      <div class="modal-overlay" id="detailModal">
+        <div class="modal-content modal-detail">
+          <div class="modal-header">
+            <h3>Chi Tiết Lịch Hẹn</h3>
+            <button class="modal-close" onclick="closeDetailModal()">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="detail-row">
+              <span class="detail-label">Dịch vụ:</span>
+              <span class="detail-value">${lichHen.ten_dichvu}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Bác sĩ:</span>
+              <span class="detail-value">${lichHen.ten_bacsi}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Ngày khám:</span>
+              <span class="detail-value">${ngayFormatted}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Giờ khám:</span>
+              <span class="detail-value">${gioFormatted}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Trạng thái:</span>
+              <span class="status-badge status-đã-xác-nhận">Đã xác nhận</span>
+            </div>
+            ${lichHen.ghi_chu ? `
+            <div class="detail-row">
+              <span class="detail-label">Ghi chú:</span>
+              <span class="detail-value">${lichHen.ghi_chu}</span>
+            </div>
+            ` : ''}
+            <div class="detail-info">
+              <p><strong>Lưu ý:</strong> Vui lòng đến trước giờ hẹn 10-15 phút để làm thủ tục.</p>
+              <p>Nếu cần thay đổi lịch hẹn, vui lòng liên hệ phòng khám.</p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeDetailModal()">Đóng</button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  } catch (error) {
+    console.error('Lỗi tải chi tiết:', error);
+    alert('❌ Lỗi kết nối server!');
+  }
+}
+
+// Đóng modal chi tiết
+window.closeDetailModal = function() {
+  const modal = document.getElementById('detailModal');
+  if (modal) modal.remove();
 }

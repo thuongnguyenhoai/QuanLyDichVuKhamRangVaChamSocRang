@@ -200,25 +200,38 @@ router.put("/:id", (req, res) => {
   });
 });
 
-// 🟢 API: Hủy lịch hẹn (xóa khỏi database)
-router.delete("/huy/:id", (req, res) => {
+// 🟢 API: Hủy lịch hẹn (chuyển sang trạng thái Đã hủy)
+router.put("/huy/:id", (req, res) => {
   const { id } = req.params;
   const checkSql = "SELECT * FROM lichhen WHERE id = ? AND trang_thai = 'Chờ xác nhận'";
   db.query(checkSql, [id], (err, rows) => {
     if (err) return res.status(500).json({ message: "Lỗi kiểm tra lịch hẹn", error: err });
     if (rows.length === 0) return res.status(400).json({ message: "Chỉ được hủy lịch hẹn khi đang chờ xác nhận!" });
     
-    // Bước 1: Xóa hồ sơ khám liên quan (nếu có) trước
-    const deleteHoSoSql = "DELETE FROM hosokham WHERE id_lichhen = ?";
-    db.query(deleteHoSoSql, [id], (err1) => {
-      if (err1) return res.status(500).json({ message: "Lỗi xóa hồ sơ khám liên quan", error: err1 });
-      
-      // Bước 2: Sau đó xóa lịch hẹn
-      const deleteLichHenSql = "DELETE FROM lichhen WHERE id = ?";
-      db.query(deleteLichHenSql, [id], (err2) => {
-        if (err2) return res.status(500).json({ message: "Lỗi xóa lịch hẹn", error: err2 });
-        res.json({ message: "Đã hủy và xóa lịch hẹn thành công!" });
-      });
+    // Cập nhật trạng thái sang Đã hủy
+    const updateSql = "UPDATE lichhen SET trang_thai = 'Đã hủy' WHERE id = ?";
+    db.query(updateSql, [id], (err2) => {
+      if (err2) return res.status(500).json({ message: "Lỗi hủy lịch hẹn", error: err2 });
+      res.json({ message: "Đã hủy lịch hẹn thành công!" });
+    });
+  });
+});
+
+// 🟢 API: Xóa lịch hẹn đã hủy khỏi danh sách
+router.delete("/xoa/:id", (req, res) => {
+  const { id } = req.params;
+  
+  // Kiểm tra lịch hẹn phải có trạng thái Đã hủy
+  const checkSql = "SELECT * FROM lichhen WHERE id = ? AND trang_thai = 'Đã hủy'";
+  db.query(checkSql, [id], (err, rows) => {
+    if (err) return res.status(500).json({ message: "Lỗi kiểm tra lịch hẹn", error: err });
+    if (rows.length === 0) return res.status(400).json({ message: "Chỉ được xóa lịch hẹn đã hủy!" });
+    
+    // Xóa lịch hẹn
+    const deleteSql = "DELETE FROM lichhen WHERE id = ?";
+    db.query(deleteSql, [id], (err2) => {
+      if (err2) return res.status(500).json({ message: "Lỗi xóa lịch hẹn", error: err2 });
+      res.json({ message: "Đã xóa lịch hẹn thành công!" });
     });
   });
 });

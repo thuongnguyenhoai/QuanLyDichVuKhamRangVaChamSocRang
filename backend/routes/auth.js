@@ -1,10 +1,9 @@
-// backend/routes/auth.js
 import express from "express";
 import db from "../database/db.js";
 
 const router = express.Router();
 
-//đăng nhập
+// xử lý đăng nhập
 router.post("/login", (req, res) => {
   const { email, password } = req.body;
   const sql = "SELECT * FROM taikhoan WHERE email = ? AND password = ?";

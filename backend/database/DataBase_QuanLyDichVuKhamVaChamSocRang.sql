@@ -239,13 +239,15 @@ INSERT INTO lich_lam_viec (id_bacsi, ngay, gio_bat_dau, gio_ket_thuc, ghi_chu) V
 (5, '2026-01-14', '14:00:00', '18:00:00', 'Ca Chiều (Thứ 4)');
 
 INSERT INTO lichhen (id_benhnhan, id_bacsi, id_dichvu, id_lichlamviec, ngay, gio, ghi_chu, trang_thai) VALUES
-(1, 1, 1, 1, '2025-12-05', '08:30:00', 'Đau răng hàm', 'Đã xác nhận'),
-(2, 2, 3, 2, '2025-12-05', '14:00:00', 'Muốn tẩy trắng răng', 'Chờ xác nhận'),
-(1, 3, 2, 19, '2026-01-09', '08:00:00', 'Theo dõi tình trạng răng định kỳ', 'Đã hủy'),
-(1, 3, 3, 17, '2026-01-05', '08:00:00', 'Muốn tẩy trắng răng', 'Đã khám');
+(1, 1, 1, 1, '2025-12-05', '08:30:00', 'Đau răng hàm', 'Đã Khám'),
+(1, 3, 3, 17, '2026-01-05', '08:00:00', 'Muốn tẩy trắng răng', 'Chờ xác nhận');
 select * from bacsi_dichvu;
 select * from lich_lam_viec;
 select * from dichvu;
+select * from lichhen;
+select * from hosokham;
+select * from bacsi;
+select * from benhnhan;
 INSERT INTO hosokham (id_lichhen, chan_doan, dieu_tri, ghi_chu) VALUES
 (1, 'Sâu răng hàm dưới', 'Trám răng', 'Tái khám sau 1 tuần');
 
