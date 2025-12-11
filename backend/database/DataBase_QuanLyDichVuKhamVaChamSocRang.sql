@@ -21,7 +21,6 @@ CREATE TABLE benhnhan (
   avatar VARCHAR(255),
   FOREIGN KEY (id_taikhoan) REFERENCES taikhoan(id) ON DELETE CASCADE
 );
-
 CREATE TABLE bacsi (
   id INT AUTO_INCREMENT PRIMARY KEY,
   id_taikhoan INT NOT NULL,
@@ -248,6 +247,7 @@ select * from lichhen;
 select * from hosokham;
 select * from bacsi;
 select * from benhnhan;
+select * from danhgia;
 INSERT INTO hosokham (id_lichhen, chan_doan, dieu_tri, ghi_chu) VALUES
 (1, 'Sâu răng hàm dưới', 'Trám răng', 'Tái khám sau 1 tuần');
 

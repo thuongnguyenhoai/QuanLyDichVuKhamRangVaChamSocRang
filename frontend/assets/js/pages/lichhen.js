@@ -3,9 +3,33 @@
 // ============================================
 
 document.addEventListener('DOMContentLoaded', () => {
-  initPageAuth();
-  fetchLichHen();
+  // Khởi tạo giao diện (cho phép khách xem)
+  initPublicPage();
+  
+  // Chỉ load dữ liệu nếu đã đăng nhập
+  if (isLoggedIn()) {
+    fetchLichHen();
+  } else {
+    showLoginRequired();
+  }
 });
+
+// Hiển thị thông báo yêu cầu đăng nhập
+function showLoginRequired() {
+  const tbody = document.querySelector('.appointments-table tbody');
+  if (tbody) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center; padding: 40px;">
+          <div style="color: #666;">
+            <p style="font-size: 1.1rem; margin-bottom: 15px;">Vui lòng đăng nhập để xem lịch hẹn của bạn</p>
+            <a href="../auth/dangnhap.html" class="btn primary" style="text-decoration: none;">Đăng nhập</a>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+}
 
 // Format ngày
 function formatDate(dateStr) {
@@ -20,7 +44,7 @@ function formatTime(timeStr) {
 
 // Lấy danh sách lịch hẹn
 async function fetchLichHen() {
-  const userId = localStorage.getItem('userId');
+  const userId = sessionStorage.getItem('userId');
   if (!userId) return;
   
   try {
@@ -101,7 +125,7 @@ function addActionListeners() {
   document.querySelectorAll('.btn-edit').forEach(btn => {
     btn.onclick = () => {
       const id = btn.getAttribute('data-id');
-      localStorage.setItem('editLichHenId', id);
+      sessionStorage.setItem('editLichHenId', id);
       window.location.href = 'datlich.html';
     };
   });

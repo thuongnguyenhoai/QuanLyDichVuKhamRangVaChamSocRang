@@ -7,11 +7,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadBenhNhanInfo();
   setupFormHandler();
   setupAvatarUpload();
+  setupCancelButton();
 });
 
 // Tải thông tin bệnh nhân
 async function loadBenhNhanInfo() {
-  const userId = localStorage.getItem('userId');
+  const userId = sessionStorage.getItem('userId');
   
   try {
     const response = await fetch(`http://localhost:5000/api/benhnhan/${userId}`);
@@ -22,15 +23,28 @@ async function loadBenhNhanInfo() {
       
       // Điền dữ liệu vào form
       document.getElementById('fullname').value = benhnhan.ho_ten || '';
-      document.getElementById('dob').value = benhnhan.ngay_sinh || '';
-      document.getElementById('gender').value = benhnhan.gioi_tinh || 'Nam';
+      
+      // Format ngày sinh từ ISO sang YYYY-MM-DD
+      if (benhnhan.ngay_sinh) {
+        const date = new Date(benhnhan.ngay_sinh);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        document.getElementById('dob').value = `${year}-${month}-${day}`;
+      }
+      
+      // Set giới tính (database lưu: nam, nu, khac)
+      if (benhnhan.gioi_tinh) {
+        document.getElementById('gender').value = benhnhan.gioi_tinh.toLowerCase();
+      }
+      
       document.getElementById('email').value = benhnhan.email || '';
       document.getElementById('phone').value = benhnhan.sdt || '';
       document.getElementById('address').value = benhnhan.dia_chi || '';
       
       // Hiển thị avatar nếu có
       if (benhnhan.avatar) {
-        document.querySelector('.profile-avatar img').src = benhnhan.avatar;
+        document.querySelector('.profile-avatar img').src = `../../assets/images/avatars/${benhnhan.avatar}`;
       }
     }
   } catch (err) {
@@ -46,21 +60,34 @@ function setupFormHandler() {
   profileForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const userId = localStorage.getItem('userId');
+    const userId = sessionStorage.getItem('userId');
     const ho_ten = document.getElementById('fullname').value.trim();
     const ngay_sinh = document.getElementById('dob').value;
     const gioi_tinh = document.getElementById('gender').value;
     const email = document.getElementById('email').value.trim();
     const sdt = document.getElementById('phone').value.trim();
     const dia_chi = document.getElementById('address').value.trim();
-    const avatar = document.querySelector('.profile-avatar img').src;
+    
+    // Lấy avatar: nếu có file mới thì gửi base64 + tên file
+    const avatarImg = document.querySelector('.profile-avatar img');
+    const avatarData = avatarImg.src;
+    const avatarFilename = avatarImg.dataset.filename || null;
 
     if (!ho_ten) {
-      alert('⚠️ Vui lòng nhập họ và tên!');
+      alert('Vui lòng nhập họ và tên!');
       return;
     }
 
-    const payload = { ho_ten, ngay_sinh, gioi_tinh, email, sdt, dia_chi, avatar };
+    const payload = { 
+      ho_ten, 
+      ngay_sinh, 
+      gioi_tinh, 
+      email, 
+      sdt, 
+      dia_chi, 
+      avatar: avatarData,
+      avatar_filename: avatarFilename
+    };
 
     try {
       const response = await fetch(`http://localhost:5000/api/benhnhan/${userId}`, {
@@ -71,15 +98,15 @@ function setupFormHandler() {
 
       const result = await response.json();
 
-      if (result.success) {
-        alert('✅ ' + result.message);
+if (result.success) {
+        alert(result.message);
         window.location.reload();
       } else {
-        alert('❌ ' + (result.message || 'Cập nhật thất bại!'));
+        alert(result.message || 'Cập nhật thất bại!');
       }
     } catch (err) {
       console.error('Lỗi cập nhật:', err);
-      alert('❌ Lỗi kết nối server!');
+      alert('Lỗi kết nối server!');
     }
   });
 }
@@ -94,52 +121,34 @@ function setupAvatarUpload() {
 
     // Kiểm tra loại file
     if (!file.type.startsWith('image/')) {
-      alert('⚠️ Vui lòng chọn file ảnh!');
+      alert('Vui lòng chọn file ảnh!');
       return;
     }
 
     // Kiểm tra kích thước (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert('⚠️ Kích thước ảnh không được vượt quá 5MB!');
+      alert('Kích thước ảnh không được vượt quá 5MB!');
       return;
     }
 
-    // Đọc và nén ảnh
+    // Lưu tên file gốc vào dataset để gửi lên server
+    const avatarImg = document.querySelector('.profile-avatar img');
+    avatarImg.dataset.filename = file.name;
+
+    // Hiển thị preview ảnh
     const reader = new FileReader();
     reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        
-        // Giới hạn kích thước tối đa (400x400 pixels)
-        const maxWidth = 400;
-        const maxHeight = 400;
-        let width = img.width;
-        let height = img.height;
-        
-        if (width > height) {
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-        } else {
-          if (height > maxHeight) {
-            width = Math.round((width * maxHeight) / height);
-            height = maxHeight;
-          }
-        }
-        
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
-        
-        // Chuyển thành base64 với chất lượng 0.7
-        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
-        document.querySelector('.profile-avatar img').src = compressedBase64;
-      };
-      img.src = event.target.result;
+      avatarImg.src = event.target.result;
     };
     reader.readAsDataURL(file);
+  });
+}
+
+// Xử lý nút Hủy bỏ
+function setupCancelButton() {
+  const cancelBtn = document.getElementById('cancelBtn');
+  
+  cancelBtn.addEventListener('click', () => {
+    window.history.back();
   });
 }

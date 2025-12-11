@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết hồ sơ khám | DentalCare</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/bacsi.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-container">
+      <a href="trangchu.html" class="logo">🦷 DentalCare <span class="role-badge">Bác sĩ</span></a>
+      <nav class="nav-menu">
+        <a href="trangchu.html" class="nav-link">Trang chủ</a>
+        <a href="lichlamviec.html" class="nav-link">Lịch làm việc</a>
+        <a href="lichhen.html" class="nav-link">Lịch hẹn</a>
+        <a href="khambenh.html" class="nav-link">Khám bệnh</a>
+      </nav>
+      <div class="user-menu">
+        <div class="user-dropdown">
+          <button class="user-btn" id="userDropdownBtn">
+            <img src="../../assets/images/avatars/default-doctor.png" alt="Avatar" class="user-avatar" id="userAvatar">
+            <span id="userName">Bác sĩ</span>
+            <span class="dropdown-arrow">▼</span>
+          </button>
+          <div class="dropdown-content" id="dropdownContent">
+            <a href="hosocanhan.html">👤 Thông tin cá nhân</a>
+            <a href="doimatkhau.html">🔐 Đổi mật khẩu</a>
+            <hr>
+            <a href="#" id="logoutBtn">🚪 Đăng xuất</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <div class="detail-page-wrapper">
+        <div class="detail-card" id="detailCard">
+          <a class="back-btn" href="lichhen.html">← Quay lại Lịch hẹn</a>
+          <h2>Chi tiết hồ sơ khám</h2>
+          <div id="content">
+            <div class="loading-spinner">
+              <div class="spinner"></div>
+              <p>Đang tải dữ liệu...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; 2025 DentalCare. Hệ thống quản lý phòng khám nha khoa.</p>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/account-status-checker.js"></script>
+  <script src="../../assets/js/pages/bacsi/hosokham-chitiet.js"></script>
+</body>
+</html>

@@ -20,7 +20,6 @@
 5.Xác nhận hoặc từ chối lịch hẹn.
 6.Thực hiện khám bệnh theo lịch hẹn.
 7.Cập nhật hồ sơ khám bệnh cho bệnh nhân (chẩn đoán, điều trị, ghi chú).
-8.Xem các đánh giá, nhận xét của bệnh nhân dành cho mình.
 
 # Các chức năng của Quản trị viên gồm:
 1.Đăng nhập hệ thống quản trị.
@@ -32,7 +31,6 @@
 7.Quản lý dịch vụ nha khoa.
 8.Quản lý lịch hẹn giữa bệnh nhân và bác sĩ.
 9.Quản lý hồ sơ khám bệnh.
-10.Quản lý hóa đơn và chi tiết hóa đơn.
-11.Theo dõi tình trạng thanh toán.
-12.Quản lý đánh giá của bệnh nhân.
-13.Thực hiện thống kê, báo cáo về: Số lượng bệnh nhân, Số lượt khám, Doanh thu, Hiệu suất làm việc của bác sĩ, Mức độ hài lòng của bệnh nhân
+10.xem hóa đơn và chi tiết hóa đơn.
+11.Quản lý đánh giá của bệnh nhân.
+12.Thực hiện thống kê, báo cáo về: Số lượng bệnh nhân, Số lượt khám, Doanh thu, Hiệu suất làm việc của bác sĩ, Mức độ hài lòng của bệnh nhân

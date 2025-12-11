@@ -11,13 +11,14 @@ let editMode = false; // Chế độ sửa
 let editLichHenId = null; // ID lịch hẹn đang sửa
 
 document.addEventListener('DOMContentLoaded', async () => {
-  initPageAuth();
+  // Khởi tạo giao diện (cho phép khách xem)
+  initPublicPage();
   
   // Kiểm tra xem có đang sửa không
-  editLichHenId = localStorage.getItem('editLichHenId');
+  editLichHenId = sessionStorage.getItem('editLichHenId');
   if (editLichHenId) {
     editMode = true;
-    localStorage.removeItem('editLichHenId'); // Xóa sau khi lấy
+    sessionStorage.removeItem('editLichHenId'); // Xóa sau khi lấy
   }
   
   await loadServices();
@@ -29,36 +30,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   setupFormHandlers();
 });
-
-// Kiểm tra đăng nhập
-function initPageAuth() {
-  const userId = localStorage.getItem("userId");
-  const role = localStorage.getItem("role");
-  
-  if (!userId || role !== "benhnhan") {
-    alert("Vui lòng đăng nhập bằng tài khoản bệnh nhân!");
-    window.location.href = "../auth/dangnhap.html";
-    return;
-  }
-
-  // Hiển thị email
-  const email = localStorage.getItem("email");
-  if (email) {
-    const usernameDisplay = document.querySelector(".username-display");
-    if (usernameDisplay) {
-      usernameDisplay.textContent = email;
-    }
-  }
-  
-  // Logout handler
-  const logoutBtn = document.querySelector(".logout-btn");
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", () => {
-      localStorage.clear();
-      window.location.href = "../auth/dangnhap.html";
-    });
-  }
-}
 
 // Load dữ liệu lịch hẹn cũ khi sửa
 async function loadEditData(lichHenId) {
@@ -197,7 +168,7 @@ async function loadDoctorsByService(serviceId) {
   }
 }
 
-// Load ngày làm việc của bác sĩ
+// Load ngày làm việc của bác sĩ (chỉ từ hôm nay trở đi)
 async function loadWorkingDates(doctorId) {
   const dateSelect = document.getElementById("date");
   dateSelect.innerHTML = '<option value="">-- Chọn ngày --</option>';
@@ -215,15 +186,29 @@ async function loadWorkingDates(doctorId) {
     const result = await response.json();
 
     if (result.success && result.data.length > 0) {
-      // Nhóm lịch làm việc theo ngày
+      // Lấy ngày hôm nay (chỉ lấy phần ngày, không có giờ)
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayStr = today.toISOString().split('T')[0];
+      
+      // Nhóm lịch làm việc theo ngày và lọc chỉ từ hôm nay trở đi
       const dateMap = {};
       result.data.forEach((schedule) => {
         const dateKey = schedule.ngay;
-        if (!dateMap[dateKey]) {
-          dateMap[dateKey] = [];
+        // Chỉ lấy ngày từ hôm nay trở đi
+        if (dateKey >= todayStr) {
+          if (!dateMap[dateKey]) {
+            dateMap[dateKey] = [];
+          }
+          dateMap[dateKey].push(schedule);
         }
-        dateMap[dateKey].push(schedule);
       });
+
+      // Kiểm tra nếu không có ngày nào khả dụng
+      if (Object.keys(dateMap).length === 0) {
+        dateSelect.innerHTML = '<option value="">-- Bác sĩ chưa có lịch làm việc --</option>';
+        return;
+      }
 
       // Thêm các ngày vào select và lưu id_lichlamviec
       Object.keys(dateMap).sort().forEach((dateKey) => {
@@ -248,7 +233,7 @@ async function loadWorkingDates(doctorId) {
       
       dateSelect.disabled = false;
     } else {
-      alert("Bác sĩ này chưa có lịch làm việc!");
+      dateSelect.innerHTML = '<option value="">-- Bác sĩ chưa có lịch làm việc --</option>';
     }
   } catch (error) {
     console.error("Lỗi khi tải ngày làm việc:", error);
@@ -401,7 +386,12 @@ function setupFormHandlers() {
 
 // Submit booking
 async function submitBooking() {
-  const userId = localStorage.getItem("userId");
+  // Kiểm tra đăng nhập trước khi đặt lịch
+  if (!requireLogin()) {
+    return;
+  }
+  
+  const userId = sessionStorage.getItem("userId");
   const serviceId = document.getElementById("service").value;
   const doctorId = document.getElementById("doctor").value;
   const date = document.getElementById("date").value;

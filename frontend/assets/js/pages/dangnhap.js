@@ -22,14 +22,20 @@ document.addEventListener('DOMContentLoaded', () => {
         msg.textContent = '✅ ' + data.message;
         msg.style.color = 'green';
         
-        // Lưu thông tin vào localStorage
-        localStorage.setItem('userId', data.userId);
-        localStorage.setItem('role', data.role);
-        localStorage.setItem('email', email);
+        // Lưu thông tin vào sessionStorage (tự động xóa khi đóng trình duyệt)
+        sessionStorage.setItem('userId', data.userId);
+        sessionStorage.setItem('role', data.role);
+        sessionStorage.setItem('email', email);
         
-        // Chuyển hướng sang trang chủ
+        // Chuyển hướng theo role
         setTimeout(() => {
-          window.location.href = '../benhnhan/trangchu.html';
+          if (data.role === 'bacsi') {
+            window.location.href = '../bacsi/trangchu.html';
+          } else if (data.role === 'admin') {
+            window.location.href = '../admin/trangchu.html';
+          } else {
+            window.location.href = '../benhnhan/trangchu.html';
+          }
         }, 500);
       } else {
         msg.textContent = '❌ ' + data.message;

@@ -3,8 +3,8 @@
 // ============================================
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Kiểm tra đăng nhập
-  initPageAuth();
+  // Khởi tạo giao diện (cho phép khách xem)
+  initPublicPage();
   
   // Load danh sách bác sĩ
   loadDoctors();

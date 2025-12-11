@@ -15,6 +15,12 @@ router.post("/login", (req, res) => {
       return res.status(401).json({ message: "Sai email hoặc mật khẩu" });
     }
     const user = result[0];
+    
+    // Kiểm tra trạng thái tài khoản
+    if (user.trang_thai === 'locked') {
+      return res.status(403).json({ message: "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ admin!" });
+    }
+    
     res.json({
       message: "Đăng nhập thành công",
       role: user.role,
@@ -74,6 +80,64 @@ router.post("/register", (req, res) => {
       // 3️⃣ Phản hồi về frontend
       res.status(201).json({ message: "Đăng ký thành công!" });
     });
+  });
+});
+
+/* ============================================================
+   🔑 API ĐỔI MẬT KHẨU
+   ============================================================ */
+router.post("/change-password", (req, res) => {
+  const { userId, currentPassword, newPassword } = req.body;
+
+  // Validate input
+  if (!userId || !currentPassword || !newPassword) {
+    return res.status(400).json({ message: "Vui lòng nhập đầy đủ thông tin" });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({ message: "Mật khẩu mới phải có ít nhất 6 ký tự" });
+  }
+
+  // 1️⃣ Kiểm tra mật khẩu hiện tại
+  const checkSql = "SELECT * FROM taikhoan WHERE id = ? AND password = ?";
+  db.query(checkSql, [userId, currentPassword], (err, result) => {
+    if (err) {
+      return res.status(500).json({ message: "Lỗi server", error: err });
+    }
+
+    if (result.length === 0) {
+      return res.status(401).json({ message: "Mật khẩu hiện tại không đúng" });
+    }
+
+    // 2️⃣ Cập nhật mật khẩu mới
+    const updateSql = "UPDATE taikhoan SET password = ? WHERE id = ?";
+    db.query(updateSql, [newPassword, userId], (err2, result2) => {
+      if (err2) {
+        return res.status(500).json({ message: "Lỗi cập nhật mật khẩu", error: err2 });
+      }
+
+      res.json({ message: "Đổi mật khẩu thành công" });
+    });
+  });
+});
+
+/* ============================================================
+   🔍 API KIỂM TRA TRẠNG THÁI TÀI KHOẢN
+   ============================================================ */
+router.get("/check-status/:userId", (req, res) => {
+  const { userId } = req.params;
+
+  const sql = "SELECT trang_thai FROM taikhoan WHERE id = ?";
+  db.query(sql, [userId], (err, result) => {
+    if (err) {
+      return res.status(500).json({ message: "Lỗi server", error: err });
+    }
+
+    if (result.length === 0) {
+      return res.status(404).json({ message: "Tài khoản không tồn tại" });
+    }
+
+    res.json({ status: result[0].trang_thai });
   });
 });
 

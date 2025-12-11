@@ -3,16 +3,40 @@
 // ============================================
 
 document.addEventListener('DOMContentLoaded', async () => {
-  initPageAuth();
-  await loadHoSoKham();
+  // Khởi tạo giao diện (cho phép khách xem)
+  initPublicPage();
+  
+  // Chỉ load dữ liệu nếu đã đăng nhập
+  if (isLoggedIn()) {
+    await loadHoSoKham();
+  } else {
+    showLoginRequired();
+  }
 });
+
+// Hiển thị thông báo yêu cầu đăng nhập
+function showLoginRequired() {
+  const tbody = document.getElementById('hoso-table-body');
+  if (tbody) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center; padding: 40px;">
+          <div style="color: #666;">
+            <p style="font-size: 1.1rem; margin-bottom: 15px;">Vui lòng đăng nhập để xem hồ sơ khám của bạn</p>
+            <a href="../auth/dangnhap.html" class="btn primary" style="text-decoration: none;">Đăng nhập</a>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+}
 
 // Tải danh sách hồ sơ khám
 async function loadHoSoKham() {
   const tbody = document.getElementById('hoso-table-body');
   
-  // Lấy ID bệnh nhân từ localStorage
-  const idBenhNhan = localStorage.getItem('userId');
+  // Lấy ID bệnh nhân từ sessionStorage
+  const idBenhNhan = sessionStorage.getItem('userId');
   
   if (!idBenhNhan) {
     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:red;">Không tìm thấy thông tin bệnh nhân!</td></tr>';

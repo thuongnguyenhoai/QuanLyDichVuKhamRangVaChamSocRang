@@ -6,8 +6,8 @@ let serviceId = null;
 let serviceData = null;
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Kiểm tra đăng nhập
-  initPageAuth();
+  // Khởi tạo giao diện (cho phép khách xem)
+  initPublicPage();
   
   // Lấy ID dịch vụ từ URL
   const urlParams = new URLSearchParams(window.location.search);
@@ -27,8 +27,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Xử lý nút đặt lịch
   document.getElementById('btn-book-service').addEventListener('click', () => {
     if (serviceData) {
-      localStorage.setItem('selectedService', serviceData.ten_dich_vu);
-      localStorage.setItem('selectedServiceId', serviceData.id);
+      sessionStorage.setItem('selectedService', serviceData.ten_dich_vu);
+      sessionStorage.setItem('selectedServiceId', serviceData.id);
       window.location.href = 'datlich.html';
     }
   });
@@ -146,10 +146,10 @@ function createDoctorCard(doctor) {
 // Đặt lịch với bác sĩ cụ thể
 function bookWithDoctor(doctorId, doctorName) {
   if (serviceData) {
-    localStorage.setItem('selectedService', serviceData.ten_dich_vu);
-    localStorage.setItem('selectedServiceId', serviceData.id);
-    localStorage.setItem('selectedDoctorId', doctorId);
-    localStorage.setItem('selectedDoctorName', doctorName);
+    sessionStorage.setItem('selectedService', serviceData.ten_dich_vu);
+    sessionStorage.setItem('selectedServiceId', serviceData.id);
+    sessionStorage.setItem('selectedDoctorId', doctorId);
+    sessionStorage.setItem('selectedDoctorName', doctorName);
     window.location.href = 'datlich.html';
   }
 }
@@ -237,7 +237,7 @@ function viewServiceDetail(id) {
 
 // Đặt lịch dịch vụ
 function bookService(id, name) {
-  localStorage.setItem('selectedService', name);
-  localStorage.setItem('selectedServiceId', id);
+  sessionStorage.setItem('selectedService', name);
+  sessionStorage.setItem('selectedServiceId', id);
   window.location.href = 'datlich.html';
 }

@@ -88,4 +88,156 @@ router.get("/:id/lichlamviec", (req, res) => {
   });
 });
 
+// 🟢 API: Lấy thông tin bác sĩ theo tài khoản ID
+router.get("/taikhoan/:userId", (req, res) => {
+  const { userId } = req.params;
+  
+  const sql = `SELECT * FROM bacsi WHERE id_taikhoan = ?`;
+  db.query(sql, [userId], (err, results) => {
+    if (err) {
+      return res.status(500).json({ message: "Lỗi server", error: err });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ message: "Không tìm thấy bác sĩ" });
+    }
+    res.json(results[0]);
+  });
+});
+
+// 🟢 API: Cập nhật thông tin bác sĩ
+router.put("/:userId", (req, res) => {
+  const { userId } = req.params;
+  const { ho_ten, chuyen_khoa, kinh_nghiem, sdt } = req.body;
+  
+  const sql = `UPDATE bacsi SET ho_ten = ?, chuyen_khoa = ?, kinh_nghiem = ?, sdt = ? WHERE id_taikhoan = ?`;
+  db.query(sql, [ho_ten, chuyen_khoa, kinh_nghiem, sdt, userId], (err, result) => {
+    if (err) {
+      return res.status(500).json({ message: "Lỗi cập nhật", error: err });
+    }
+    res.json({ message: "Cập nhật thành công" });
+  });
+});
+
+// 🟢 API: Thống kê cho bác sĩ
+router.get("/:userId/thongke", (req, res) => {
+  const { userId } = req.params;
+  
+  // Lấy id bác sĩ từ userId (id_taikhoan)
+  const getBacsiId = `SELECT id FROM bacsi WHERE id_taikhoan = ?`;
+  
+  db.query(getBacsiId, [userId], (err, bacsiResult) => {
+    if (err || bacsiResult.length === 0) {
+      return res.json({ lichHenHomNay: 0, choXacNhan: 0, daKhamHomNay: 0, danhGiaTB: 0 });
+    }
+    
+    const bacsiId = bacsiResult[0].id;
+    const today = new Date().toISOString().split('T')[0];
+    
+    const sqlStats = `
+      SELECT 
+        (SELECT COUNT(*) FROM lichhen WHERE id_bacsi = ? AND ngay = ?) AS lichHenHomNay,
+        (SELECT COUNT(*) FROM lichhen WHERE id_bacsi = ? AND trang_thai = 'Chờ xác nhận') AS choXacNhan,
+        (SELECT COUNT(*) FROM lichhen WHERE id_bacsi = ? AND ngay = ? AND trang_thai = 'Đã khám') AS daKhamHomNay,
+        (SELECT ROUND(AVG(so_sao), 1) FROM danhgia WHERE id_bacsi = ?) AS danhGiaTB
+    `;
+    
+    db.query(sqlStats, [bacsiId, today, bacsiId, bacsiId, today, bacsiId], (err2, stats) => {
+      if (err2) {
+        return res.status(500).json({ message: "Lỗi thống kê", error: err2 });
+      }
+      res.json(stats[0] || { lichHenHomNay: 0, choXacNhan: 0, daKhamHomNay: 0, danhGiaTB: 0 });
+    });
+  });
+});
+
+// 🟢 API: Lấy lịch hẹn của bác sĩ
+router.get("/:userId/lichhen", (req, res) => {
+  const { userId } = req.params;
+  const { trangthai } = req.query;
+  
+  const getBacsiId = `SELECT id FROM bacsi WHERE id_taikhoan = ?`;
+  
+  db.query(getBacsiId, [userId], (err, bacsiResult) => {
+    if (err || bacsiResult.length === 0) {
+      return res.json([]);
+    }
+    
+    const bacsiId = bacsiResult[0].id;
+    
+    let sql = `
+      SELECT 
+        lh.id, lh.ngay, lh.gio, lh.ghi_chu, lh.trang_thai,
+        bn.ho_ten AS ten_benhnhan, bn.sdt AS sdt_benhnhan,
+        dv.ten_dich_vu
+      FROM lichhen lh
+      JOIN benhnhan bn ON lh.id_benhnhan = bn.id
+      JOIN dichvu dv ON lh.id_dichvu = dv.id
+      WHERE lh.id_bacsi = ?
+    `;
+    
+    const params = [bacsiId];
+    
+    if (trangthai) {
+      sql += ` AND lh.trang_thai = ?`;
+      params.push(trangthai);
+    }
+    
+    sql += ` ORDER BY lh.ngay DESC, lh.gio ASC`;
+    
+    db.query(sql, params, (err2, results) => {
+      if (err2) {
+        return res.status(500).json({ message: "Lỗi truy vấn", error: err2 });
+      }
+      
+      // Format ngày về dạng YYYY-MM-DD cho tất cả records
+      const formattedResults = results.map(item => {
+        if (item.ngay instanceof Date) {
+          const year = item.ngay.getFullYear();
+          const month = String(item.ngay.getMonth() + 1).padStart(2, '0');
+          const day = String(item.ngay.getDate()).padStart(2, '0');
+          item.ngay = `${year}-${month}-${day}`;
+        }
+        return item;
+      });
+      
+      res.json(formattedResults);
+    });
+  });
+});
+
+// 🟢 API: Lấy lịch hẹn hôm nay của bác sĩ
+router.get("/:userId/lichhen/homnay", (req, res) => {
+  const { userId } = req.params;
+  const today = new Date().toISOString().split('T')[0];
+  
+  const getBacsiId = `SELECT id FROM bacsi WHERE id_taikhoan = ?`;
+  
+  db.query(getBacsiId, [userId], (err, bacsiResult) => {
+    if (err || bacsiResult.length === 0) {
+      return res.json([]);
+    }
+    
+    const bacsiId = bacsiResult[0].id;
+    
+    const sql = `
+      SELECT 
+        lh.id, lh.gio, lh.trang_thai,
+        bn.ho_ten AS ten_benhnhan,
+        dv.ten_dich_vu
+      FROM lichhen lh
+      JOIN benhnhan bn ON lh.id_benhnhan = bn.id
+      JOIN dichvu dv ON lh.id_dichvu = dv.id
+      WHERE lh.id_bacsi = ? AND lh.ngay = ?
+      ORDER BY lh.gio ASC
+    `;
+    
+    db.query(sql, [bacsiId, today], (err2, results) => {
+      if (err2) {
+        return res.status(500).json({ message: "Lỗi truy vấn", error: err2 });
+      }
+      res.json(results);
+    });
+  });
+});
+
 export default router;

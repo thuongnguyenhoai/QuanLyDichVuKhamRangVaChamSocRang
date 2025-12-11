@@ -1,13 +1,9 @@
-// ============================================
-// DICHVU.JS - Trang danh sách dịch vụ
-// ============================================
-
 let allServices = []; // Lưu toàn bộ dịch vụ
 let currentCategory = 'all';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Kiểm tra đăng nhập
-  initPageAuth();
+  // Khởi tạo giao diện (cho phép khách xem)
+  initPublicPage();
   
   // Load dịch vụ
   loadServices();
@@ -105,8 +101,8 @@ function createServiceCard(service) {
   // Gắn sự kiện đặt lịch
   const bookBtn = card.querySelector('.btn-book');
   bookBtn.addEventListener('click', () => {
-    localStorage.setItem('selectedService', service.ten_dich_vu);
-    localStorage.setItem('selectedServiceId', service.id);
+    sessionStorage.setItem('selectedService', service.ten_dich_vu);
+    sessionStorage.setItem('selectedServiceId', service.id);
     window.location.href = 'datlich.html';
   });
   

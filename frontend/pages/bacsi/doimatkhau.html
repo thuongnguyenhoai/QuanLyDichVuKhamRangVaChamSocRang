@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đổi mật khẩu | DentalCare</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/bacsi.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-container">
+      <a href="trangchu.html" class="logo">🦷 DentalCare <span class="role-badge">Bác sĩ</span></a>
+      <nav class="nav-menu">
+        <a href="trangchu.html" class="nav-link">Trang chủ</a>
+        <a href="lichlamviec.html" class="nav-link">Lịch làm việc</a>
+        <a href="lichhen.html" class="nav-link">Lịch hẹn</a>
+        <a href="khambenh.html" class="nav-link">Khám bệnh</a>
+      </nav>
+      <div class="user-menu">
+        <div class="user-dropdown">
+          <button class="user-btn" id="userDropdownBtn">
+            <img src="../../assets/images/avatars/default-doctor.png" alt="Avatar" class="user-avatar" id="userAvatar">
+            <span id="userName">Bác sĩ</span>
+            <span class="dropdown-arrow">▼</span>
+          </button>
+          <div class="dropdown-content" id="dropdownContent">
+            <a href="hosocanhan.html">👤 Thông tin cá nhân</a>
+            <a href="doimatkhau.html">🔐 Đổi mật khẩu</a>
+            <hr>
+            <a href="#" id="logoutBtn">🚪 Đăng xuất</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <section class="page-header">
+        <h1>🔐 Đổi mật khẩu</h1>
+      </section>
+
+      <section class="password-section">
+        <div class="password-card">
+          <form id="passwordForm">
+            <div class="form-group">
+              <label for="currentPassword">Mật khẩu hiện tại</label>
+              <input type="password" id="currentPassword" name="currentPassword" required placeholder="Nhập mật khẩu hiện tại">
+            </div>
+            <div class="form-group">
+              <label for="newPassword">Mật khẩu mới</label>
+              <input type="password" id="newPassword" name="newPassword" required placeholder="Nhập mật khẩu mới (ít nhất 6 ký tự)">
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">Xác nhận mật khẩu mới</label>
+              <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Nhập lại mật khẩu mới">
+            </div>
+            <p id="passwordMessage" class="form-message"></p>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Đổi mật khẩu</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; 2025 DentalCare. Hệ thống quản lý phòng khám nha khoa.</p>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/account-status-checker.js"></script>
+  <script src="../../assets/js/pages/bacsi/doimatkhau.js"></script>
+</body>
+</html>

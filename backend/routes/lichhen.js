@@ -95,7 +95,7 @@ router.post("/", (req, res) => {
 router.get("/benhnhan/:id_benhnhan", (req, res) => {
   const { id_benhnhan } = req.params;
   const sql = `
-    SELECT lh.*, bs.ho_ten AS ten_bacsi, dv.ten_dich_vu
+    SELECT lh.*, bs.ho_ten AS ten_bacsi, dv.ten_dich_vu, dv.hinh_anh AS hinh_anh_dichvu
     FROM lichhen lh
     JOIN bacsi bs ON lh.id_bacsi = bs.id
     JOIN dichvu dv ON lh.id_dichvu = dv.id
@@ -233,6 +233,57 @@ router.delete("/xoa/:id", (req, res) => {
       if (err2) return res.status(500).json({ message: "Lỗi xóa lịch hẹn", error: err2 });
       res.json({ message: "Đã xóa lịch hẹn thành công!" });
     });
+  });
+});
+
+// 🟢 API: Xác nhận lịch hẹn (cho bác sĩ)
+router.put("/:id/xacnhan", (req, res) => {
+  const { id } = req.params;
+  
+  const sql = "UPDATE lichhen SET trang_thai = 'Đã xác nhận' WHERE id = ? AND trang_thai = 'Chờ xác nhận'";
+  db.query(sql, [id], (err, result) => {
+    if (err) return res.status(500).json({ message: "Lỗi xác nhận", error: err });
+    if (result.affectedRows === 0) return res.status(400).json({ message: "Không thể xác nhận lịch hẹn này!" });
+    res.json({ message: "Đã xác nhận lịch hẹn!" });
+  });
+});
+
+// 🟢 API: Từ chối lịch hẹn (cho bác sĩ)
+router.put("/:id/tuchoi", (req, res) => {
+  const { id } = req.params;
+  
+  const sql = "UPDATE lichhen SET trang_thai = 'Đã hủy' WHERE id = ? AND trang_thai = 'Chờ xác nhận'";
+  db.query(sql, [id], (err, result) => {
+    if (err) return res.status(500).json({ message: "Lỗi từ chối", error: err });
+    if (result.affectedRows === 0) return res.status(400).json({ message: "Không thể từ chối lịch hẹn này!" });
+    res.json({ message: "Đã từ chối lịch hẹn!" });
+  });
+});
+
+// 🟢 API: Lấy chi tiết lịch hẹn (cho trang khám bệnh)
+router.get("/:id/chitiet", (req, res) => {
+  const { id } = req.params;
+  
+  const sql = `
+    SELECT 
+      lh.id, lh.ngay, lh.gio, lh.ghi_chu, lh.trang_thai,
+      bn.ho_ten AS ten_benhnhan, bn.sdt AS sdt_benhnhan,
+      dv.ten_dich_vu
+    FROM lichhen lh
+    JOIN benhnhan bn ON lh.id_benhnhan = bn.id
+    JOIN dichvu dv ON lh.id_dichvu = dv.id
+    WHERE lh.id = ?
+  `;
+  
+  db.query(sql, [id], (err, results) => {
+    if (err) return res.status(500).json({ message: "Lỗi truy vấn", error: err });
+    if (results.length === 0) return res.status(404).json({ message: "Không tìm thấy lịch hẹn" });
+    
+    const data = results[0];
+    if (data.ngay instanceof Date) {
+      data.ngay = data.ngay.toISOString().split('T')[0];
+    }
+    res.json(data);
   });
 });
 
