@@ -19,6 +19,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Setup filters
     setupFilters();
 
+    // Setup modal thêm tài khoản
+    setupAddAccountModal();
+
     // Menu toggle và logout
     setupMenuToggle();
     document.getElementById('logoutBtn').addEventListener('click', logout);
@@ -136,17 +139,30 @@ function getStatusBadge(status) {
 
 // Tạo nút thao tác
 function getActionButton(account) {
-    // Không cho phép khóa tài khoản admin hiện tại
+    // Không cho phép thao tác với tài khoản admin hiện tại
     const currentUserId = parseInt(sessionStorage.getItem('userId'));
     if (account.id === currentUserId) {
         return '<span class="text-muted">Tài khoản hiện tại</span>';
     }
 
-    if (account.trang_thai === 'active') {
-        return `<button class="btn btn-warning btn-sm" onclick="toggleAccountStatus(${account.id}, 'locked')">Khóa</button>`;
-    } else {
-        return `<button class="btn btn-success btn-sm" onclick="toggleAccountStatus(${account.id}, 'active')">Mở khóa</button>`;
+    // Không cho phép xóa tài khoản admin
+    if (account.role === 'admin') {
+        return '<span class="text-muted">Tài khoản admin</span>';
     }
+
+    let buttons = '';
+
+    // Nút khóa/mở khóa
+    if (account.trang_thai === 'active') {
+        buttons += `<button class="btn btn-warning btn-sm" onclick="toggleAccountStatus(${account.id}, 'locked')">Khóa</button> `;
+    } else {
+        buttons += `<button class="btn btn-success btn-sm" onclick="toggleAccountStatus(${account.id}, 'active')">Mở khóa</button> `;
+    }
+
+    // Nút xóa
+    buttons += `<button class="btn btn-danger btn-sm" onclick="deleteAccount(${account.id})">Xóa</button>`;
+
+    return buttons;
 }
 
 // Format ngày
@@ -231,6 +247,114 @@ window.toggleAccountStatus = async function (accountId, newStatus) {
             alert('❌ Có lỗi xảy ra khi cập nhật trạng thái tài khoản!');
         }
     }
+}
+
+// Xóa tài khoản
+window.deleteAccount = async function (accountId) {
+    if (!confirm('⚠️ BẠN CÓ CHẮC CHẮN MUỐN XÓA TÀI KHOẢN NÀY?\n\nHành động này không thể hoàn tác!\nTất cả dữ liệu liên quan sẽ bị xóa vĩnh viễn.')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`http://localhost:5000/api/admin/accounts/${accountId}`, {
+            method: 'DELETE'
+        });
+
+        if (!response.ok) {
+            const data = await response.json();
+            alert('❌ ' + data.message);
+            return;
+        }
+
+        // Xóa khỏi dữ liệu local
+        const accountIndex = allAccounts.findIndex(acc => acc.id === accountId);
+        if (accountIndex !== -1) {
+            allAccounts.splice(accountIndex, 1);
+        }
+
+        // Áp dụng lại bộ lọc và render
+        applyFilters();
+    } catch (error) {
+        console.error('Lỗi xóa tài khoản:', error);
+        alert('❌ Có lỗi xảy ra khi xóa tài khoản!');
+    }
+}
+
+// Setup modal thêm tài khoản
+function setupAddAccountModal() {
+    const addBtn = document.getElementById('addAccountBtn');
+    const modal = document.getElementById('addAccountModal');
+    const closeBtn = document.getElementById('closeAddModal');
+    const cancelBtn = document.getElementById('cancelAddBtn');
+    const submitBtn = document.getElementById('submitAddBtn');
+
+    // Mở modal
+    addBtn.addEventListener('click', () => {
+        document.getElementById('addAccountForm').reset();
+        modal.style.display = 'flex';
+    });
+
+    // Đóng modal
+    const closeModal = () => {
+        modal.style.display = 'none';
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    // Submit form
+    submitBtn.addEventListener('click', async () => {
+        const form = document.getElementById('addAccountForm');
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const email = document.getElementById('newEmail').value.trim();
+        const password = document.getElementById('newPassword').value;
+        const role = document.getElementById('newRole').value;
+
+        if (!email || !password || !role) {
+            alert('⚠️ Vui lòng điền đầy đủ thông tin!');
+            return;
+        }
+
+        if (password.length < 6) {
+            alert('⚠️ Mật khẩu phải có ít nhất 6 ký tự!');
+            return;
+        }
+
+        try {
+            const response = await fetch('http://localhost:5000/api/admin/accounts', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email, password, role })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert('❌ ' + data.message);
+                return;
+            }
+
+            // Đóng modal và reload danh sách
+            closeModal();
+            loadAccounts();
+        } catch (error) {
+            console.error('Lỗi tạo tài khoản:', error);
+            alert('❌ Có lỗi xảy ra khi tạo tài khoản!');
+        }
+    });
 }
 
 // Setup menu toggle cho mobile

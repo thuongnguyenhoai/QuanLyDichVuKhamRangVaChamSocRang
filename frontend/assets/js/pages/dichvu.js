@@ -1,5 +1,7 @@
 let allServices = []; // Lưu toàn bộ dịch vụ
 let currentCategory = 'all';
+let currentPage = 1;
+const itemsPerPage = 8;
 
 document.addEventListener('DOMContentLoaded', () => {
   // Khởi tạo giao diện (cho phép khách xem)
@@ -32,20 +34,76 @@ async function loadServices() {
   }
 }
 
-// Hiển thị dịch vụ
+// Hiển thị dịch vụ với phân trang
 function displayServices(services) {
   const servicesGrid = document.getElementById('services-grid');
   
   if (services.length === 0) {
     servicesGrid.innerHTML = '<p class="loading">Không có dịch vụ nào trong danh mục này.</p>';
+    document.getElementById('pagination').innerHTML = '';
     return;
   }
   
+  // Tính toán phân trang
+  const totalPages = Math.ceil(services.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const currentServices = services.slice(startIndex, endIndex);
+  
+  // Hiển thị dịch vụ
   servicesGrid.innerHTML = '';
-  services.forEach(service => {
+  currentServices.forEach(service => {
     const card = createServiceCard(service);
     servicesGrid.appendChild(card);
   });
+  
+  // Hiển thị phân trang
+  renderPagination(totalPages, services);
+}
+
+// Render phân trang
+function renderPagination(totalPages, services) {
+  const paginationContainer = document.getElementById('pagination');
+  
+  if (totalPages <= 1) {
+    paginationContainer.innerHTML = '';
+    return;
+  }
+  
+  let paginationHTML = '<div class="pagination-controls">';
+  
+  // Nút Previous
+  if (currentPage > 1) {
+    paginationHTML += `<button class="pagination-btn" onclick="changePage(${currentPage - 1}, ${JSON.stringify(services).replace(/"/g, '&quot;')})">‹ Trước</button>`;
+  }
+  
+  // Các số trang
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === currentPage) {
+      paginationHTML += `<button class="pagination-btn active">${i}</button>`;
+    } else if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+      paginationHTML += `<button class="pagination-btn" onclick="changePage(${i}, ${JSON.stringify(services).replace(/"/g, '&quot;')})">${i}</button>`;
+    } else if (i === currentPage - 2 || i === currentPage + 2) {
+      paginationHTML += `<span class="pagination-dots">...</span>`;
+    }
+  }
+  
+  // Nút Next
+  if (currentPage < totalPages) {
+    paginationHTML += `<button class="pagination-btn" onclick="changePage(${currentPage + 1}, ${JSON.stringify(services).replace(/"/g, '&quot;')})">Sau ›</button>`;
+  }
+  
+  paginationHTML += '</div>';
+  paginationContainer.innerHTML = paginationHTML;
+}
+
+// Chuyển trang
+window.changePage = function(page, services) {
+  currentPage = page;
+  displayServices(services || allServices);
+  
+  // Scroll lên đầu danh sách
+  document.getElementById('services-grid').scrollIntoView({ behavior: 'smooth' });
 }
 
 // Tạo card dịch vụ
@@ -58,10 +116,9 @@ function createServiceCard(service) {
     ? `<img src="../../assets/images/${service.hinh_anh}" alt="${service.ten_dich_vu}" class="service-image">`
     : `<div class="service-icon-large">🦷</div>`;
   
-  // Format giá
-  const price = service.gia >= 1000000 
-    ? `${(service.gia / 1000000).toFixed(1)}M đ`
-    : `${service.gia.toLocaleString('vi-VN')} đ`;
+  // Format giá với dấu phân cách
+  const formattedPrice = new Intl.NumberFormat('vi-VN').format(service.gia);
+  const price = `${formattedPrice} đ`;
   
   card.innerHTML = `
     <div class="service-image-container clickable">
@@ -128,6 +185,7 @@ function setupTabs() {
       // Filter services
       const category = link.getAttribute('data-category');
       currentCategory = category;
+      currentPage = 1; // Reset về trang 1 khi đổi category
       
       if (category === 'all') {
         displayServices(allServices);

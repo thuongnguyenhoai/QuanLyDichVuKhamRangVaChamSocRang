@@ -56,15 +56,6 @@
 
     <!-- ========== MAIN CONTENT ========== -->
     <main class="service-detail-page">
-        <!-- Breadcrumb -->
-        <div class="breadcrumb">
-            <a href="trangchu.html">Trang chủ</a>
-            <span>→</span>
-            <a href="dichvu.html">Dịch vụ</a>
-            <span>→</span>
-            <span id="breadcrumb-service">Chi tiết dịch vụ</span>
-        </div>
-
         <!-- Service Detail Container -->
         <div class="service-detail-container">
             <!-- Left: Image & Quick Info -->
@@ -74,21 +65,18 @@
                 </div>
                 <div class="service-quick-info">
                     <div class="quick-info-item">
-                        <span class="icon">💰</span>
                         <div class="info-content">
                             <span class="label">Giá dịch vụ</span>
                             <span class="value" id="service-price">-</span>
                         </div>
                     </div>
                     <div class="quick-info-item">
-                        <span class="icon">⏱️</span>
                         <div class="info-content">
                             <span class="label">Thời gian</span>
                             <span class="value" id="service-duration">-</span>
                         </div>
                     </div>
                     <div class="quick-info-item">
-                        <span class="icon">📋</span>
                         <div class="info-content">
                             <span class="label">Loại dịch vụ</span>
                             <span class="value" id="service-category">-</span>
@@ -99,7 +87,7 @@
                 <!-- Nút đặt lịch -->
                 <div class="service-cta-left">
                     <button class="btn btn-primary btn-large" id="btn-book-service">
-                        📅 Đặt lịch khám ngay
+                        Đặt lịch khám ngay
                     </button>
                 </div>
             </div>
@@ -129,36 +117,12 @@
 
                 <div class="service-process-section">
                     <h2>Quy trình thực hiện</h2>
-                    <div class="process-steps">
-                        <div class="step-item">
-                            <div class="step-number">1</div>
-                            <div class="step-content">
-                                <h3>Đăng ký và tiếp nhận</h3>
-                                <p>Bệnh nhân đăng ký khám, cung cấp thông tin cá nhân</p>
-                            </div>
-                        </div>
-                        <div class="step-item">
-                            <div class="step-number">2</div>
-                            <div class="step-content">
-                                <h3>Thăm khám và kiểm tra</h3>
-                                <p>Bác sĩ kiểm tra tổng quát răng miệng, đánh giá tình trạng</p>
-                            </div>
-                        </div>
-                        <div class="step-item">
-                            <div class="step-number">3</div>
-                            <div class="step-content">
-                                <h3>Tư vấn và kế hoạch</h3>
-                                <p>Bác sĩ tư vấn kết quả, đề xuất phương án điều trị nếu cần</p>
-                            </div>
-                        </div>
-                        <div class="step-item">
-                            <div class="step-number">4</div>
-                            <div class="step-content">
-                                <h3>Hẹn tái khám</h3>
-                                <p>Lên lịch tái khám định kỳ để theo dõi sức khỏe răng miệng</p>
-                            </div>
-                        </div>
-                    </div>
+                    <ol class="process-list">
+                        <li>Đăng ký và tiếp nhận - Bệnh nhân đăng ký khám, cung cấp thông tin cá nhân</li>
+                        <li>Thăm khám và kiểm tra - Bác sĩ kiểm tra tổng quát răng miệng, đánh giá tình trạng</li>
+                        <li>Tư vấn và kế hoạch - Bác sĩ tư vấn kết quả, đề xuất phương án điều trị nếu cần</li>
+                        <li>Hẹn tái khám - Lên lịch tái khám định kỳ để theo dõi sức khỏe răng miệng</li>
+                    </ol>
                 </div>
             </div>
         </div>
@@ -180,28 +144,41 @@
                 <p class="loading">Đang tải dịch vụ liên quan...</p>
             </div>
         </div>
+
+        <!-- Customer Reviews Section -->
+        <div class="customer-reviews-section">
+            <h2>Đánh giá từ khách hàng</h2>
+            <p class="section-subtitle">Những trải nghiệm thực tế từ bệnh nhân đã sử dụng dịch vụ</p>
+            <div class="reviews-container" id="reviews-container">
+                <p class="loading">Đang tải đánh giá...</p>
+            </div>
+        </div>
     </main>
 
     <!-- ========== FOOTER ========== -->
     <footer class="footer">
-        <div class="footer-content">
+        <div class="footer-container">
             <div class="footer-section">
-                <h3>🦷 DentalCare</h3>
-                <p>Chăm sóc nụ cười của bạn</p>
+                <h3>🦷 Phòng khám DentalCare</h3>
+                <p>Chăm sóc nụ cười của bạn mỗi ngày – chuyên nghiệp và tận tâm.</p>
             </div>
+
             <div class="footer-section">
-                <h4>Liên hệ</h4>
-                <p>📞 1900-xxxx</p>
-                <p>📧 contact@dentalcare.vn</p>
+                <h4>📍 Liên hệ</h4>
+                <p>Địa chỉ: đường Điện Biên Phủ, phường Trà Vinh, tỉnh Vĩnh Long</p>
+                <p>Điện thoại: 0901 234 567</p>
+                <p>Email: thuong300150@gmail.com</p>
             </div>
+
             <div class="footer-section">
-                <h4>Giờ làm việc</h4>
-                <p>Thứ 2 - Thứ 7: 8:00 - 20:00</p>
-                <p>Chủ nhật: 8:00 - 17:00</p>
+                <h4>🕒 Giờ làm việc</h4>
+                <p>Thứ 2 - Thứ 6: 8h00 - 20h00</p>
+                <p>Thứ 7 - Chủ nhật: 8h00 - 18h00</p>
             </div>
         </div>
+
         <div class="footer-bottom">
-            <p>&copy; 2025 DentalCare. All rights reserved.</p>
+            <p>© 2025 DentalCare Clinic. All rights reserved.</p>
         </div>
     </footer>
 

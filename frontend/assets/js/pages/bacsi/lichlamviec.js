@@ -44,7 +44,7 @@ async function loadDoctorInfo() {
       bacsiId = data.id; // Lưu ID bác sĩ thực
       document.getElementById('userName').textContent = data.ho_ten || 'Bác sĩ';
       if (data.avatar) {
-        document.getElementById('userAvatar').src = `../../assets/images/avatars/${data.avatar}`;
+        document.getElementById('userAvatar').src = `../../assets/images/${data.avatar}`;
       }
       // Load lịch làm việc sau khi có bacsiId
       loadSchedule();

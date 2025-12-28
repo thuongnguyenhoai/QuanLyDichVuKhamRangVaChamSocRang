@@ -65,7 +65,7 @@ async function loadDoctorInfo() {
             // Cập nhật avatar nếu có
             if (bacsi.avatar) {
                 const avatarImg = document.getElementById('userAvatar');
-                avatarImg.src = `../../assets/images/avatars/${bacsi.avatar}`;
+                avatarImg.src = `../../assets/images/${bacsi.avatar}`;
             }
         }
     } catch (error) {
@@ -235,7 +235,6 @@ window.confirmAppointment = async function (id) {
         const data = await res.json();
 
         if (res.ok) {
-            alert('✅ ' + data.message);
             loadAppointments();
         } else {
             alert('❌ ' + data.message);
@@ -260,7 +259,6 @@ window.rejectAppointment = async function (id) {
         const data = await res.json();
 
         if (res.ok) {
-            alert('✅ ' + data.message);
             loadAppointments();
         } else {
             alert('❌ ' + data.message);

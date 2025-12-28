@@ -3,6 +3,20 @@ import db from "../database/db.js";
 
 const router = express.Router();
 
+// 🟢 API: Lấy tất cả loại dịch vụ
+router.get("/loai", (req, res) => {
+  const sql = `SELECT id, ten_loai, mo_ta FROM loai_dichvu ORDER BY ten_loai ASC`;
+
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error("❌ Lỗi truy vấn loại dịch vụ:", err);
+      return res.status(500).json({ message: "Lỗi truy vấn database", error: err });
+    }
+    
+    res.json({ success: true, data: results });
+  });
+});
+
 // 🟢 API: Lấy tất cả dịch vụ
 router.get("/", (req, res) => {
   const sql = `
@@ -18,7 +32,7 @@ router.get("/", (req, res) => {
       ldv.mo_ta AS loai_mo_ta
     FROM dichvu dv
     LEFT JOIN loai_dichvu ldv ON dv.id_loai = ldv.id
-    ORDER BY dv.id_loai ASC, dv.gia ASC
+    ORDER BY dv.id ASC
   `;
 
   db.query(sql, (err, results) => {

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thống kê | DentalCare Admin</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🦷</span>
+        <span class="logo-text">DentalCare</span>
+      </div>
+      <div style="display: flex; justify-content: center;">
+        <div class="admin-badge">Admin</div>
+      </div>
+    </div>
+    
+    <nav class="sidebar-menu">
+      <a href="trangchu.html" class="menu-item">Trang chủ</a>
+      <a href="taikhoan.html" class="menu-item">Tài khoản</a>
+      <a href="bacsi.html" class="menu-item">Bác sĩ</a>
+      <a href="dichvu.html" class="menu-item">Dịch vụ</a>
+      <a href="thongke.html" class="menu-item active">Thống kê</a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <button class="logout-btn" id="logoutBtn">Đăng xuất</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <h1 class="page-title">📊 Thống kê</h1>
+      <div class="topbar-user">
+        <span class="user-icon">👤</span>
+        <span class="user-name">Admin</span>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <!-- Chọn loại thống kê -->
+      <div class="section-box">
+        <div class="filter-section">
+          <div class="filter-group">
+            <label>Chọn loại thống kê</label>
+            <select id="statisticType" class="filter-select" style="max-width: 400px;">
+              <option value="appointments">Lịch khám (Hoàn thành/Hủy)</option>
+              <option value="revenue">Doanh thu</option>
+              <option value="satisfaction">Mức độ hài lòng</option>
+            </select>
+          </div>
+          
+          <!-- Tùy chọn thời gian cho doanh thu -->
+          <div class="filter-group" id="revenuePeriodGroup" style="display: none;">
+            <label>Xem theo</label>
+            <select id="revenuePeriod" class="filter-select" style="max-width: 200px;">
+              <option value="day">Theo ngày</option>
+              <option value="month" selected>Theo tháng</option>
+              <option value="year">Theo năm</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Biểu đồ -->
+      <div class="section-box" style="margin-top: 20px;">
+        <div class="section-header">
+          <h2 id="chartTitle">Thống kê lịch khám</h2>
+        </div>
+        <div style="padding: 20px; background: white; border-radius: 8px;">
+          <canvas id="statisticChart" style="max-height: 400px;"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2025 DentalCare Admin</p>
+    </footer>
+  </div>
+
+  <script src="../../assets/js/pages/admin/thongke.js"></script>
+</body>
+</html>

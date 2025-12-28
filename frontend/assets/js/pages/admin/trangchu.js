@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Kiểm tra đăng nhập
   const userId = sessionStorage.getItem('userId');
   const role = sessionStorage.getItem('role');
-  
+
   if (!userId || role !== 'admin') {
     alert('⚠️ Vui lòng đăng nhập với tài khoản admin!');
     window.location.href = '../auth/dangnhap.html';
@@ -12,10 +12,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Load thống kê
   loadStatistics();
-  
+
   // Menu toggle cho mobile
   setupMenuToggle();
-  
+
   // Logout
   document.getElementById('logoutBtn').addEventListener('click', logout);
 });
@@ -29,17 +29,17 @@ async function loadStatistics() {
       const patients = await patientsRes.json();
       document.getElementById('totalPatients').textContent = patients.data?.length || 0;
     }
-    
+
     // Đếm bác sĩ
     const doctorsRes = await fetch('http://localhost:5000/api/bacsi');
     if (doctorsRes.ok) {
       const doctors = await doctorsRes.json();
       document.getElementById('totalDoctors').textContent = doctors.data?.length || 0;
     }
-    
+
     // Đếm lịch hẹn (tạm thời để 0, cần API riêng)
     document.getElementById('totalAppointments').textContent = '0';
-    
+
     // Đếm dịch vụ
     const servicesRes = await fetch('http://localhost:5000/api/dichvu');
     if (servicesRes.ok) {
@@ -55,12 +55,12 @@ async function loadStatistics() {
 function setupMenuToggle() {
   const menuToggle = document.getElementById('menuToggle');
   const sidebar = document.querySelector('.sidebar');
-  
+
   if (menuToggle) {
     menuToggle.addEventListener('click', () => {
       sidebar.classList.toggle('show');
     });
-    
+
     // Đóng sidebar khi click ra ngoài trên mobile
     document.addEventListener('click', (e) => {
       if (window.innerWidth <= 1024) {

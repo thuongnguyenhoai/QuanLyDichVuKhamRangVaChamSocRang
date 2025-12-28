@@ -15,12 +15,12 @@ router.post("/login", (req, res) => {
       return res.status(401).json({ message: "Sai email hoặc mật khẩu" });
     }
     const user = result[0];
-    
+
     // Kiểm tra trạng thái tài khoản
     if (user.trang_thai === 'locked') {
       return res.status(403).json({ message: "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ admin!" });
     }
-    
+
     res.json({
       message: "Đăng nhập thành công",
       role: user.role,
@@ -30,9 +30,7 @@ router.post("/login", (req, res) => {
   });
 });
 
-/* ============================================================
-   🟢 API ĐĂNG KÝ (CÓ TẠO HỒ SƠ BỆNH NHÂN TỰ ĐỘNG)
-   ============================================================ */
+//API ĐĂNG KÝ (CÓ TẠO HỒ SƠ BỆNH NHÂN TỰ ĐỘNG)
 router.post("/register", (req, res) => {
   const { email, password, role } = req.body;
 
@@ -62,14 +60,14 @@ router.post("/register", (req, res) => {
         return res.status(500).json({ message: "Lỗi thêm tài khoản", error: err2 });
       }
 
-      // ✅ Nếu là bệnh nhân → tạo hồ sơ bệnh nhân trống
+      // ✅ Nếu là bệnh nhân → tạo hồ sơ bệnh nhân trống (chưa đầy đủ)
       if (roleValue === "benhnhan") {
         const taikhoan_id = result2.insertId;
         const sqlBenhNhan = `
-          INSERT INTO benhnhan (id_taikhoan, ho_ten, ngay_sinh, gioi_tinh, sdt, dia_chi, avatar)
-          VALUES (?, ?, NULL, NULL, NULL, NULL, NULL)
+          INSERT INTO benhnhan (id_taikhoan)
+          VALUES (?)
         `;
-        db.query(sqlBenhNhan, [taikhoan_id, email], (err3) => {
+        db.query(sqlBenhNhan, [taikhoan_id], (err3) => {
           if (err3) {
             console.error("Lỗi thêm hồ sơ bệnh nhân:", err3);
             // Không cần trả lỗi ra ngoài để tránh làm hỏng quá trình đăng ký

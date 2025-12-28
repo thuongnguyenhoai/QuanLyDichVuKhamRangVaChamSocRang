@@ -40,7 +40,7 @@ async function loadDoctorInfo() {
       document.getElementById('doctorName').textContent = data.ho_ten || 'Bác sĩ';
       document.getElementById('userName').textContent = data.ho_ten || 'Bác sĩ';
       if (data.avatar) {
-        document.getElementById('userAvatar').src = `../../assets/images/avatars/${data.avatar}`;
+        document.getElementById('userAvatar').src = `../../assets/images/${data.avatar}`;
       }
     }
   } catch (err) {

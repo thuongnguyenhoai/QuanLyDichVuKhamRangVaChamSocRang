@@ -29,7 +29,7 @@ async function loadDoctorInfo() {
       const data = await response.json();
       document.getElementById('userName').textContent = data.ho_ten || 'Bác sĩ';
       if (data.avatar) {
-        document.getElementById('userAvatar').src = `../../assets/images/avatars/${data.avatar}`;
+        document.getElementById('userAvatar').src = `../../assets/images/${data.avatar}`;
       }
     }
   } catch (err) {

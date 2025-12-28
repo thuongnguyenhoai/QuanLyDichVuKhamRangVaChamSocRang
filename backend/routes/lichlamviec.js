@@ -16,13 +16,18 @@ function cleanOldSchedules() {
   
   const startOfWeekStr = startOfWeek.toISOString().split('T')[0];
   
-  // Xóa tất cả lịch làm việc trước ngày đầu tuần hiện tại
-  const deleteSql = `DELETE FROM lich_lam_viec WHERE ngay < ?`;
+  // Xóa chỉ những lịch làm việc cũ KHÔNG có lịch hẹn nào tham chiếu
+  const deleteSql = `
+    DELETE FROM lich_lam_viec 
+    WHERE ngay < ? 
+    AND id NOT IN (SELECT DISTINCT id_lichlamviec FROM lichhen WHERE id_lichlamviec IS NOT NULL)
+  `;
+  
   db.query(deleteSql, [startOfWeekStr], (err, result) => {
     if (err) {
       console.error("❌ Lỗi xóa lịch làm việc cũ:", err);
     } else if (result.affectedRows > 0) {
-      console.log(`🧹 Đã xóa ${result.affectedRows} lịch làm việc cũ (trước ${startOfWeekStr})`);
+      console.log(`🧹 Đã xóa ${result.affectedRows} lịch làm việc cũ không có lịch hẹn (trước ${startOfWeekStr})`);
     }
   });
 }

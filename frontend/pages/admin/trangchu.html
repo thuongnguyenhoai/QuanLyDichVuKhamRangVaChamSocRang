@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +9,7 @@
   <link rel="stylesheet" href="../../assets/css/components.css" />
   <link rel="stylesheet" href="../../assets/css/admin.css" />
 </head>
+
 <body class="admin-layout">
   <!-- Sidebar -->
   <aside class="sidebar">
@@ -16,12 +18,14 @@
         <span class="logo-icon">🦷</span>
         <span class="logo-text">DentalCare</span>
       </div>
-      <div class="admin-badge">Admin Panel</div>
+      <div style="display: flex; justify-content: center;">
+        <div class="admin-badge">Admin</div>
+      </div>
     </div>
-    
+
     <nav class="sidebar-menu">
       <a href="trangchu.html" class="menu-item active">
-        Dashboard
+        Trang chủ
       </a>
       <a href="taikhoan.html" class="menu-item">
         Tài khoản
@@ -29,20 +33,14 @@
       <a href="bacsi.html" class="menu-item">
         Bác sĩ
       </a>
-      <a href="benhnhan.html" class="menu-item">
-        Bệnh nhân
-      </a>
       <a href="dichvu.html" class="menu-item">
         Dịch vụ
-      </a>
-      <a href="lichhen.html" class="menu-item">
-        Lịch hẹn
       </a>
       <a href="thongke.html" class="menu-item">
         Thống kê
       </a>
     </nav>
-    
+
     <div class="sidebar-footer">
       <button class="logout-btn" id="logoutBtn">
         Đăng xuất
@@ -59,7 +57,7 @@
         <span></span>
         <span></span>
       </button>
-      <h1 class="page-title">📊 Dashboard</h1>
+      <h1 class="page-title">📊 Trang chủ</h1>
       <div class="topbar-user">
         <span class="user-icon">👤</span>
         <span class="user-name">Admin</span>
@@ -77,7 +75,7 @@
             <p>Bệnh nhân</p>
           </div>
         </div>
-        
+
         <div class="stat-card green">
           <div class="stat-icon">👨‍⚕️</div>
           <div class="stat-info">
@@ -85,7 +83,7 @@
             <p>Bác sĩ</p>
           </div>
         </div>
-        
+
         <div class="stat-card orange">
           <div class="stat-icon">📅</div>
           <div class="stat-info">
@@ -93,7 +91,7 @@
             <p>Lịch hẹn</p>
           </div>
         </div>
-        
+
         <div class="stat-card purple">
           <div class="stat-icon">💊</div>
           <div class="stat-info">
@@ -129,10 +127,11 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <p>&copy; 2025 DentalCare Admin Panel</p>
+      <p>&copy; 2025 DentalCare Admin</p>
     </footer>
   </div>
 
   <script src="../../assets/js/pages/admin/trangchu.js"></script>
 </body>
+
 </html>

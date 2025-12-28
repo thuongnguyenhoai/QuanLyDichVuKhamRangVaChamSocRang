@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý bác sĩ | DentalCare Admin</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/admin.css" />
+</head>
+<body class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🦷</span>
+        <span class="logo-text">DentalCare</span>
+      </div>
+      <div style="display: flex; justify-content: center;">
+        <div class="admin-badge">Admin</div>
+      </div>
+    </div>
+    
+    <nav class="sidebar-menu">
+      <a href="trangchu.html" class="menu-item">
+        Trang chủ
+      </a>
+      <a href="taikhoan.html" class="menu-item">
+        Tài khoản
+      </a>
+      <a href="bacsi.html" class="menu-item active">
+        Bác sĩ
+      </a>
+      <a href="dichvu.html" class="menu-item">
+        Dịch vụ
+      </a>
+      <a href="thongke.html" class="menu-item">
+        Thống kê
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <button class="logout-btn" id="logoutBtn">
+        Đăng xuất
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <h1 class="page-title">👨‍⚕️ Quản lý bác sĩ</h1>
+      <div class="topbar-user">
+        <span class="user-icon">👤</span>
+        <span class="user-name">Admin</span>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <!-- Section Box -->
+      <div class="section-box">
+        <!-- Section Header -->
+        <div class="section-header">
+          <h2>Danh sách bác sĩ</h2>
+          <div class="section-header-actions">
+            <div class="stats-info">
+              Tổng số: <strong id="totalDoctors">0</strong> bác sĩ
+            </div>
+            <button class="btn btn-primary" id="addDoctorBtn">
+              ➕ Thêm bác sĩ
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+          <div class="filter-group">
+            <label>Chuyên khoa</label>
+            <select class="filter-select" id="specialtyFilter">
+              <option value="">Tất cả</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label>Tìm kiếm</label>
+            <input 
+              type="text" 
+              class="search-input" 
+              id="searchInput" 
+              placeholder="Tìm theo tên, SĐT..."
+            />
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Họ tên</th>
+                <th>Chuyên khoa</th>
+                <th>Kinh nghiệm</th>
+                <th>Số điện thoại</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="doctorsTableBody">
+              <tr>
+                <td colspan="6" class="loading-cell">Đang tải dữ liệu...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2025 DentalCare Admin</p>
+    </footer>
+  </div>
+
+  <!-- Modal Chi tiết bác sĩ -->
+  <div class="modal-overlay" id="detailModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Chi tiết bác sĩ</h3>
+        <button class="modal-close" id="closeModal">×</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Nội dung sẽ được render bởi JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="closeModalBtn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm bác sĩ -->
+  <div class="modal-overlay" id="addDoctorModal" style="display: none;">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h3>Thêm bác sĩ mới</h3>
+        <button class="modal-close" id="closeAddModal">×</button>
+      </div>
+      <form id="addDoctorForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="doctorName">Họ và tên <span class="required">*</span></label>
+              <input type="text" id="doctorName" name="ho_ten" required placeholder="Nhập họ tên bác sĩ">
+            </div>
+            
+            <div class="form-group">
+              <label for="doctorSpecialty">Chuyên khoa <span class="required">*</span></label>
+              <select id="doctorSpecialty" name="chuyen_khoa" required>
+                <option value="">-- Chọn chuyên khoa --</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="doctorExperience">Kinh nghiệm (năm) <span class="required">*</span></label>
+              <input type="number" id="doctorExperience" name="kinh_nghiem" required min="0" placeholder="Số năm kinh nghiệm">
+            </div>
+            
+            <div class="form-group">
+              <label for="doctorPhone">Số điện thoại <span class="required">*</span></label>
+              <input type="tel" id="doctorPhone" name="sdt" required placeholder="Nhập số điện thoại">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="doctorAvatar">Avatar</label>
+            <input type="file" id="doctorAvatar" name="avatar" accept="image/*">
+            <small class="form-hint">Chọn ảnh đại diện cho bác sĩ (JPG, PNG)</small>
+          </div>
+
+          <div class="form-group">
+            <label>Dịch vụ phụ trách <span class="required">*</span></label>
+            <div class="services-checkbox-grid" id="servicesCheckboxGrid">
+              <p class="loading">Đang tải danh sách dịch vụ...</p>
+            </div>
+            <small class="form-hint">Chọn ít nhất một dịch vụ</small>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelAddBtn">Hủy</button>
+          <button type="submit" class="btn btn-primary">Thêm bác sĩ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../../assets/js/pages/admin/bacsi.js"></script>
+</body>
+</html>

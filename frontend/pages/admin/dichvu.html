@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý dịch vụ | DentalCare Admin</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css" />
+  <link rel="stylesheet" href="../../assets/css/components.css" />
+  <link rel="stylesheet" href="../../assets/css/admin.css" />
+</head>
+<body class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🦷</span>
+        <span class="logo-text">DentalCare</span>
+      </div>
+      <div style="display: flex; justify-content: center;">
+        <div class="admin-badge">Admin</div>
+      </div>
+    </div>
+    
+    <nav class="sidebar-menu">
+      <a href="trangchu.html" class="menu-item">Trang chủ</a>
+      <a href="taikhoan.html" class="menu-item">Tài khoản</a>
+      <a href="bacsi.html" class="menu-item">Bác sĩ</a>
+      <a href="dichvu.html" class="menu-item active">Dịch vụ</a>
+      <a href="thongke.html" class="menu-item">Thống kê</a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <button class="logout-btn" id="logoutBtn">Đăng xuất</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <h1 class="page-title">🦷 Quản lý dịch vụ</h1>
+      <div class="topbar-user">
+        <span class="user-icon">👤</span>
+        <span class="user-name">Admin</span>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <!-- Section Box -->
+      <div class="section-box">
+        <!-- Section Header -->
+        <div class="section-header">
+          <h2>Danh sách dịch vụ</h2>
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <div class="stats-info">
+              Tổng số: <strong id="totalServices">0</strong> dịch vụ
+            </div>
+            <button class="btn btn-primary" id="addServiceBtn">
+              ➕ Thêm dịch vụ
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+          <div class="filter-group">
+            <label>Loại dịch vụ</label>
+            <select id="categoryFilter" class="filter-select">
+              <option value="">Tất cả</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label>Tìm kiếm</label>
+            <input 
+              type="text" 
+              id="searchInput" 
+              class="search-input" 
+              placeholder="Tìm theo tên dịch vụ..."
+            />
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Hình ảnh</th>
+                <th>Tên dịch vụ</th>
+                <th>Loại</th>
+                <th>Giá (VNĐ)</th>
+                <th>Thời lượng (phút)</th>
+                <th style="width: 180px;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="servicesTableBody">
+              <tr>
+                <td colspan="7" class="loading-cell">Đang tải dữ liệu...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2025 DentalCare Admin</p>
+    </footer>
+  </div>
+
+  <!-- Modal Thêm/Sửa dịch vụ -->
+  <div class="modal-overlay" id="editModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="editModalTitle">➕ Thêm dịch vụ mới</h3>
+        <button class="modal-close" id="closeEditModal">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="serviceForm">
+          <div class="form-group">
+            <label for="serviceName">Tên dịch vụ <span style="color: red;">*</span></label>
+            <input 
+              type="text" 
+              id="serviceName" 
+              class="form-input" 
+              placeholder="Nhập tên dịch vụ"
+              required
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="serviceCategory">Loại dịch vụ <span style="color: red;">*</span></label>
+            <select id="serviceCategory" class="form-input" required>
+              <option value="">-- Chọn loại dịch vụ --</option>
+            </select>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="servicePrice">Giá (VNĐ) <span style="color: red;">*</span></label>
+              <input 
+                type="number" 
+                id="servicePrice" 
+                class="form-input" 
+                placeholder="0"
+                min="0"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="serviceDuration">Thời lượng (phút) <span style="color: red;">*</span></label>
+              <input 
+                type="number" 
+                id="serviceDuration" 
+                class="form-input" 
+                placeholder="30"
+                min="1"
+                required
+              />
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="serviceDescription">Mô tả</label>
+            <textarea 
+              id="serviceDescription" 
+              class="form-input" 
+              rows="3"
+              placeholder="Nhập mô tả dịch vụ..."
+            ></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="serviceImage">Hình ảnh dịch vụ</label>
+            <input 
+              type="file" 
+              id="serviceImage" 
+              class="form-input" 
+              accept="image/*"
+            />
+            <small style="color: #666; font-size: 12px;">
+              Chọn ảnh JPG, PNG hoặc GIF (tối đa 5MB)
+            </small>
+            <div id="imagePreview" style="margin-top: 10px; display: none;">
+              <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 1px solid #ddd;">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelEditBtn">Hủy</button>
+        <button class="btn btn-primary" id="submitEditBtn">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/js/pages/admin/dichvu.js"></script>
+</body>
+</html>

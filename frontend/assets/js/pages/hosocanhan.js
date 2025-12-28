@@ -24,27 +24,35 @@ async function loadBenhNhanInfo() {
       // Điền dữ liệu vào form
       document.getElementById('fullname').value = benhnhan.ho_ten || '';
       
-      // Format ngày sinh từ ISO sang YYYY-MM-DD
+      // Format ngày sinh từ ISO sang YYYY-MM-DD (chỉ khi có dữ liệu)
       if (benhnhan.ngay_sinh) {
         const date = new Date(benhnhan.ngay_sinh);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
         document.getElementById('dob').value = `${year}-${month}-${day}`;
+      } else {
+        document.getElementById('dob').value = '';
       }
       
-      // Set giới tính (database lưu: nam, nu, khac)
+      // Set giới tính (chỉ khi có dữ liệu)
       if (benhnhan.gioi_tinh) {
         document.getElementById('gender').value = benhnhan.gioi_tinh.toLowerCase();
+      } else {
+        document.getElementById('gender').value = '';
       }
       
       document.getElementById('email').value = benhnhan.email || '';
       document.getElementById('phone').value = benhnhan.sdt || '';
       document.getElementById('address').value = benhnhan.dia_chi || '';
       
-      // Hiển thị avatar nếu có
-      if (benhnhan.avatar) {
-        document.querySelector('.profile-avatar img').src = `../../assets/images/avatars/${benhnhan.avatar}`;
+      // Hiển thị avatar nếu có, nếu không giữ icon mặc định
+      const avatarImg = document.querySelector('.profile-avatar img');
+      if (benhnhan.avatar && benhnhan.avatar.trim() !== '') {
+        avatarImg.src = `../../assets/images/avatars/${benhnhan.avatar}`;
+      } else {
+        // Giữ icon mặc định
+        avatarImg.src = 'https://cdn-icons-png.flaticon.com/512/1946/1946429.png';
       }
     }
   } catch (err) {

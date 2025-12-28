@@ -55,7 +55,7 @@ async function loadDoctorInfo() {
             // Cập nhật avatar nếu có
             if (bacsi.avatar) {
                 const avatarImg = document.getElementById('userAvatar');
-                avatarImg.src = `../../assets/images/avatars/${bacsi.avatar}`;
+                avatarImg.src = `../../assets/images/${bacsi.avatar}`;
             }
         }
     } catch (error) {

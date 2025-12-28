@@ -23,10 +23,12 @@ document.addEventListener('DOMContentLoaded', () => {
   loadServiceDetail();
   loadServiceDoctors();
   loadRelatedServices();
+  loadCustomerReviews(); // Load đánh giá khách hàng
   
   // Xử lý nút đặt lịch
   document.getElementById('btn-book-service').addEventListener('click', () => {
     if (serviceData) {
+      // Chỉ lưu thông tin dịch vụ, KHÔNG lưu bác sĩ
       sessionStorage.setItem('selectedService', serviceData.ten_dich_vu);
       sessionStorage.setItem('selectedServiceId', serviceData.id);
       window.location.href = 'datlich.html';
@@ -55,9 +57,6 @@ async function loadServiceDetail() {
 
 // Hiển thị chi tiết dịch vụ
 function displayServiceDetail(service) {
-  // Breadcrumb
-  document.getElementById('breadcrumb-service').textContent = service.ten_dich_vu;
-  
   // Title
   document.title = `${service.ten_dich_vu} - DentalCare`;
   
@@ -80,11 +79,9 @@ function displayServiceDetail(service) {
   document.getElementById('service-description').textContent = 
     service.mo_ta || 'Dịch vụ chăm sóc răng miệng chuyên nghiệp, đảm bảo chất lượng và an toàn.';
   
-  // Price
-  const price = service.gia >= 1000000 
-    ? `${(service.gia / 1000000).toFixed(1)}M đ`
-    : `${service.gia.toLocaleString('vi-VN')} đ`;
-  document.getElementById('service-price').textContent = price;
+  // Price - Format với dấu chấm phân cách
+  const priceFormatted = new Intl.NumberFormat('vi-VN').format(service.gia);
+  document.getElementById('service-price').textContent = `${priceFormatted} đ`;
   
   // Duration
   document.getElementById('service-duration').textContent = `${service.thoi_luong} phút`;
@@ -240,4 +237,145 @@ function bookService(id, name) {
   sessionStorage.setItem('selectedService', name);
   sessionStorage.setItem('selectedServiceId', id);
   window.location.href = 'datlich.html';
+}
+
+
+// Load đánh giá khách hàng
+let allReviews = []; // Lưu tất cả đánh giá
+
+async function loadCustomerReviews() {
+  const reviewsContainer = document.getElementById('reviews-container');
+  
+  try {
+    const response = await fetch(`http://localhost:5000/api/danhgia/dichvu/${serviceId}`);
+    const data = await response.json();
+    
+    if (data.success && data.data.length > 0) {
+      allReviews = data.data;
+      reviewsContainer.innerHTML = '';
+      
+      // Chỉ hiển thị 3 đánh giá đầu tiên
+      const displayReviews = allReviews.slice(0, 3);
+      
+      displayReviews.forEach(review => {
+        const reviewCard = createReviewCard(review);
+        reviewsContainer.appendChild(reviewCard);
+      });
+      
+      // Nếu có nhiều hơn 3 đánh giá, hiển thị nút "Xem thêm"
+      if (allReviews.length > 3) {
+        const viewMoreBtn = document.createElement('button');
+        viewMoreBtn.className = 'btn-view-more-reviews';
+        viewMoreBtn.textContent = `Xem tất cả ${allReviews.length} đánh giá`;
+        viewMoreBtn.onclick = showAllReviewsModal;
+        reviewsContainer.appendChild(viewMoreBtn);
+      }
+    } else {
+      reviewsContainer.innerHTML = '<p class="no-reviews">Chưa có đánh giá nào cho dịch vụ này.</p>';
+    }
+  } catch (err) {
+    console.error('Lỗi tải đánh giá:', err);
+    reviewsContainer.innerHTML = '<p class="loading" style="color:red;">Không thể tải đánh giá.</p>';
+  }
+}
+
+// Hiển thị modal với tất cả đánh giá
+function showAllReviewsModal() {
+  // Tạo modal
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.id = 'allReviewsModal';
+  
+  let reviewsHTML = '';
+  allReviews.forEach(review => {
+    const stars = '⭐'.repeat(review.so_sao) + '☆'.repeat(5 - review.so_sao);
+    const reviewDate = review.ngay_danhgia 
+      ? new Date(review.ngay_danhgia).toLocaleDateString('vi-VN')
+      : '';
+    
+    reviewsHTML += `
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-user">
+            <div class="user-avatar">${review.benhnhan_hoten.charAt(0).toUpperCase()}</div>
+            <div class="user-info">
+              <h4>${review.benhnhan_hoten}</h4>
+              <span class="review-date">${reviewDate}</span>
+            </div>
+          </div>
+          <div class="review-rating">${stars}</div>
+        </div>
+        ${review.nhan_xet ? `
+          <div class="review-content">
+            <p>${review.nhan_xet}</p>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  });
+  
+  modal.innerHTML = `
+    <div class="modal-content all-reviews-modal">
+      <div class="modal-header">
+        <h3>Tất cả đánh giá (${allReviews.length})</h3>
+        <button class="modal-close" onclick="closeAllReviewsModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="reviews-container-modal">
+          ${reviewsHTML}
+        </div>
+      </div>
+    </div>
+  `;
+  
+  document.body.appendChild(modal);
+  
+  // Đóng modal khi click bên ngoài
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeAllReviewsModal();
+    }
+  });
+}
+
+// Đóng modal
+function closeAllReviewsModal() {
+  const modal = document.getElementById('allReviewsModal');
+  if (modal) {
+    modal.remove();
+  }
+}
+
+// Tạo card đánh giá
+function createReviewCard(review) {
+  const card = document.createElement('div');
+  card.className = 'review-card';
+  
+  // Tạo stars
+  const stars = '⭐'.repeat(review.so_sao) + '☆'.repeat(5 - review.so_sao);
+  
+  // Format ngày
+  const reviewDate = review.ngay_danhgia 
+    ? new Date(review.ngay_danhgia).toLocaleDateString('vi-VN')
+    : '';
+  
+  card.innerHTML = `
+    <div class="review-header">
+      <div class="review-user">
+        <div class="user-avatar">${review.benhnhan_hoten.charAt(0).toUpperCase()}</div>
+        <div class="user-info">
+          <h4>${review.benhnhan_hoten}</h4>
+          <span class="review-date">${reviewDate}</span>
+        </div>
+      </div>
+      <div class="review-rating">${stars}</div>
+    </div>
+    ${review.nhan_xet ? `
+      <div class="review-content">
+        <p>${review.nhan_xet}</p>
+      </div>
+    ` : ''}
+  `;
+  
+  return card;
 }

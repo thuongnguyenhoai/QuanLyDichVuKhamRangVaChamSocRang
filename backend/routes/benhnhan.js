@@ -44,6 +44,48 @@ router.get("/:id_taikhoan", (req, res) => {
   });
 });
 
+// 🟢 API: Kiểm tra hồ sơ đã đầy đủ chưa
+router.get("/:id_taikhoan/check-complete", (req, res) => {
+  const { id_taikhoan } = req.params;
+  
+  const sql = `
+    SELECT ho_ten, ngay_sinh, gioi_tinh, sdt, dia_chi
+    FROM benhnhan
+    WHERE id_taikhoan = ?
+  `;
+
+  db.query(sql, [id_taikhoan], (err, results) => {
+    if (err) {
+      return res.status(500).json({ message: "Lỗi truy vấn database", error: err });
+    }
+    
+    if (results.length === 0) {
+      return res.json({ 
+        success: true, 
+        isComplete: false,
+        message: "Chưa có hồ sơ bệnh nhân"
+      });
+    }
+
+    const benhnhan = results[0];
+    const isComplete = !!(
+      benhnhan.ho_ten && 
+      benhnhan.ngay_sinh && 
+      benhnhan.gioi_tinh && 
+      benhnhan.sdt && 
+      benhnhan.dia_chi
+    );
+
+    res.json({ 
+      success: true, 
+      isComplete: isComplete,
+      message: isComplete 
+        ? "Hồ sơ đã đầy đủ" 
+        : "Vui lòng cập nhật đầy đủ thông tin cá nhân"
+    });
+  });
+});
+
 // 🟢 API: Cập nhật thông tin bệnh nhân
 router.put("/:id_taikhoan", (req, res) => {
   const { id_taikhoan } = req.params;

@@ -89,6 +89,14 @@ async function loadReviewData() {
     const lichHenResponse = await fetch(`http://localhost:5000/api/lichhen/benhnhan/${userId}`);
     const lichHenList = await lichHenResponse.json();
     
+    console.log('📋 Tất cả lịch hẹn:', lichHenList);
+    console.log('📋 Trạng thái các lịch hẹn:', lichHenList.map(lh => ({
+      id: lh.id,
+      dich_vu: lh.ten_dich_vu,
+      trang_thai: lh.trang_thai,
+      trang_thai_trim: lh.trang_thai.trim()
+    })));
+    
     // Tải danh sách đánh giá đã gửi
     let danhGiaList = [];
     try {
@@ -101,19 +109,22 @@ async function loadReviewData() {
       console.error('Lỗi tải đánh giá:', err);
     }
     
-    // Lọc lịch hẹn đã khám (kiểm tra cả lowercase và uppercase)
-    const completedAppointments = lichHenList.filter(lh => 
-      lh.trang_thai.toLowerCase() === 'đã khám'
-    );
+    // Lọc lịch hẹn đã khám
+    const completedAppointments = lichHenList.filter(lh => {
+      const status = lh.trang_thai.trim();
+      return status === 'Đã khám';
+    });
+    
+    console.log('✅ Lịch hẹn đã khám:', completedAppointments);
     
     // Phân loại: chờ đánh giá / đã đánh giá
     pendingReviews = [];
     completedReviews = [];
     
     completedAppointments.forEach(lh => {
+      // Tìm đánh giá dựa trên id_lichhen (chính xác hơn)
       const existingReview = danhGiaList.find(dg => 
-        parseInt(dg.id_dichvu) === parseInt(lh.id_dichvu) && 
-        parseInt(dg.id_bacsi) === parseInt(lh.id_bacsi)
+        dg.id_lichhen && parseInt(dg.id_lichhen) === parseInt(lh.id)
       );
       
       if (existingReview) {
@@ -122,6 +133,9 @@ async function loadReviewData() {
         pendingReviews.push(lh);
       }
     });
+    
+    console.log('⏳ Chờ đánh giá:', pendingReviews);
+    console.log('✅ Đã đánh giá:', completedReviews);
     
     // Cập nhật số lượng
     document.getElementById('pendingCount').textContent = pendingReviews.length;
@@ -179,7 +193,7 @@ function renderPendingReviews() {
         <div class="review-card-info">
           <h3>${lh.ten_dich_vu}</h3>
           <div class="review-card-meta">
-            <span>BS. ${lh.ten_bacsi}</span>
+            <span>${lh.ten_bacsi}</span>
             <span>${formatDate(lh.ngay)}</span>
           </div>
         </div>
@@ -251,7 +265,7 @@ function renderCompletedReviews() {
         <div class="review-card-info">
           <h3>${lh.ten_dich_vu}</h3>
           <div class="review-card-meta">
-            <span>BS. ${lh.ten_bacsi}</span>
+            <span>${lh.ten_bacsi}</span>
             <span>${formatDate(lh.ngay)}</span>
           </div>
         </div>
@@ -361,8 +375,12 @@ async function submitReview(index, idDichvu, idBacsi) {
   const rating = parseInt(starsContainer?.dataset.rating || 0);
   const userId = sessionStorage.getItem('userId');
   
+  // Lấy id_lichhen từ pendingReviews
+  const lichHen = pendingReviews[index];
+  const idLichHen = lichHen.id;
+  
   if (rating === 0) {
-    alert('Vui lòng chọn số sao đánh giá!');
+    alert('⭐ Vui lòng chọn số sao đánh giá!');
     return;
   }
   
@@ -372,6 +390,7 @@ async function submitReview(index, idDichvu, idBacsi) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         id_benhnhan: userId,
+        id_lichhen: idLichHen,
         id_bacsi: idBacsi,
         id_dichvu: idDichvu,
         so_sao: rating,
@@ -382,14 +401,15 @@ async function submitReview(index, idDichvu, idBacsi) {
     const data = await res.json();
     
     if (res.ok) {
-      alert('Cảm ơn bạn đã đánh giá!');
-      window.location.reload();
+      alert('✅ Cảm ơn bạn đã đánh giá!');
+      // Reload lại dữ liệu thay vì reload trang
+      await loadReviewData();
     } else {
-      alert(data.message);
+      alert('❌ ' + data.message);
     }
   } catch (err) {
     console.error('Lỗi gửi đánh giá:', err);
-    alert('Lỗi kết nối server!');
+    alert('❌ Lỗi kết nối server!');
   }
 }
 

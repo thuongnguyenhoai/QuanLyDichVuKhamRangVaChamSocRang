@@ -19,12 +19,12 @@ document.addEventListener("DOMContentLoaded", () => {
 // Toggle hiển thị/ẩn mật khẩu
 function setupTogglePassword() {
   const toggleBtns = document.querySelectorAll(".toggle-password");
-  
+
   toggleBtns.forEach(btn => {
     btn.addEventListener("click", () => {
       const targetId = btn.getAttribute("data-target");
       const input = document.getElementById(targetId);
-      
+
       if (input.type === "password") {
         input.type = "text";
         btn.innerHTML = `

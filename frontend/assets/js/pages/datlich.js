@@ -26,10 +26,41 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Nếu đang sửa, load dữ liệu cũ
   if (editMode) {
     await loadEditData(editLichHenId);
+  } else {
+    // Nếu không phải chế độ sửa, kiểm tra có dữ liệu từ trang chi tiết dịch vụ không
+    await autoFillFromServiceDetail();
   }
   
   setupFormHandlers();
 });
+
+// Tự động điền thông tin từ trang chi tiết dịch vụ
+async function autoFillFromServiceDetail() {
+  const selectedServiceId = sessionStorage.getItem('selectedServiceId');
+  const selectedDoctorId = sessionStorage.getItem('selectedDoctorId');
+  
+  if (selectedServiceId) {
+    // Tự động chọn dịch vụ
+    document.getElementById("service").value = selectedServiceId;
+    
+    // Load danh sách bác sĩ cho dịch vụ này
+    await loadDoctorsByService(selectedServiceId);
+    
+    // CHỈ tự động chọn bác sĩ nếu có selectedDoctorId (từ nút đặt lịch của bác sĩ)
+    if (selectedDoctorId) {
+      document.getElementById("doctor").value = selectedDoctorId;
+      
+      // Load ngày làm việc của bác sĩ
+      await loadWorkingDates(selectedDoctorId);
+    }
+    
+    // Xóa dữ liệu đã dùng
+    sessionStorage.removeItem('selectedService');
+    sessionStorage.removeItem('selectedServiceId');
+    sessionStorage.removeItem('selectedDoctorId');
+    sessionStorage.removeItem('selectedDoctorName');
+  }
+}
 
 // Load dữ liệu lịch hẹn cũ khi sửa
 async function loadEditData(lichHenId) {
@@ -191,12 +222,17 @@ async function loadWorkingDates(doctorId) {
       today.setHours(0, 0, 0, 0);
       const todayStr = today.toISOString().split('T')[0];
       
-      // Nhóm lịch làm việc theo ngày và lọc chỉ từ hôm nay trở đi
+      // Tính ngày kết thúc (7 ngày sau hôm nay)
+      const endDate = new Date(today);
+      endDate.setDate(today.getDate() + 7);
+      const endDateStr = endDate.toISOString().split('T')[0];
+      
+      // Nhóm lịch làm việc theo ngày và lọc chỉ trong 7 ngày tới
       const dateMap = {};
       result.data.forEach((schedule) => {
         const dateKey = schedule.ngay;
-        // Chỉ lấy ngày từ hôm nay trở đi
-        if (dateKey >= todayStr) {
+        // Chỉ lấy ngày từ hôm nay đến 7 ngày sau
+        if (dateKey >= todayStr && dateKey <= endDateStr) {
           if (!dateMap[dateKey]) {
             dateMap[dateKey] = [];
           }
@@ -206,7 +242,7 @@ async function loadWorkingDates(doctorId) {
 
       // Kiểm tra nếu không có ngày nào khả dụng
       if (Object.keys(dateMap).length === 0) {
-        dateSelect.innerHTML = '<option value="">-- Bác sĩ chưa có lịch làm việc --</option>';
+        dateSelect.innerHTML = '<option value="">-- Bác sĩ chưa có lịch --</option>';
         return;
       }
 
@@ -453,7 +489,19 @@ async function submitBooking() {
         alert("✅ Đặt lịch thành công! Vui lòng chờ xác nhận từ phòng khám.");
         window.location.href = "lichhen.html";
       } else {
-        alert("❌ " + result.message);
+        // Kiểm tra nếu cần cập nhật hồ sơ
+        if (result.requireUpdate) {
+          const confirm = window.confirm(
+            '⚠️ ' + result.message + '\n\n' +
+            'Bấm OK để chuyển đến trang Hồ sơ cá nhân.'
+          );
+          
+          if (confirm) {
+            window.location.href = 'hosocanhan.html';
+          }
+        } else {
+          alert("❌ " + result.message);
+        }
       }
     }
   } catch (error) {

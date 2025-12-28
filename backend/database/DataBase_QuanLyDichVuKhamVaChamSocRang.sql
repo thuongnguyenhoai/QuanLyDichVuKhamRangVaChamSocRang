@@ -9,15 +9,19 @@ CREATE TABLE taikhoan (
   trang_thai ENUM('active','locked') DEFAULT 'active',
   ngay_tao DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+set foreign_key_checks = 1;
+truncate table lichhen;
+select * from lichhen;
+select * from taikhoan;
 
 CREATE TABLE benhnhan (
   id INT AUTO_INCREMENT PRIMARY KEY,
   id_taikhoan INT NOT NULL,
-  ho_ten VARCHAR(100) NOT NULL,
-  ngay_sinh DATE NOT NULL,
-  gioi_tinh ENUM('nam','nu','khac') NOT NULL,
-  sdt VARCHAR(15) NOT NULL,
-  dia_chi VARCHAR(200) NOT NULL,
+  ho_ten VARCHAR(100) NULL,
+  ngay_sinh DATE NULL,
+  gioi_tinh ENUM('nam','nu','khac') NULL,
+  sdt VARCHAR(15) NULL,
+  dia_chi VARCHAR(200) NULL,
   avatar VARCHAR(255),
   FOREIGN KEY (id_taikhoan) REFERENCES taikhoan(id) ON DELETE CASCADE
 );
@@ -83,6 +87,7 @@ CREATE TABLE lichhen (
   FOREIGN KEY (id_lichlamviec) REFERENCES lich_lam_viec(id)
 );
 
+select * from benhnhan;
 
 CREATE TABLE hosokham (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -94,15 +99,22 @@ CREATE TABLE hosokham (
   FOREIGN KEY (id_lichhen) REFERENCES lichhen(id) ON DELETE CASCADE
 );
 
+set foreign_key_checks = 1;
+truncate table danhgia;
+select * from bacsi_dichvu;
+select * from bacsi;
+
 CREATE TABLE danhgia (
   id INT AUTO_INCREMENT PRIMARY KEY,
   id_benhnhan INT NOT NULL,
   id_bacsi INT NOT NULL,
   id_dichvu INT NOT NULL,
+  id_lichhen INT,
   so_sao INT NOT NULL CHECK (so_sao BETWEEN 1 AND 5),
   nhan_xet TEXT,
   ngay_danhgia DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (id_benhnhan) REFERENCES benhnhan(id) ON DELETE CASCADE,
+  FOREIGN KEY (id_lichhen) REFERENCES lichhen(id) ON DELETE CASCADE,
   FOREIGN KEY (id_bacsi) REFERENCES bacsi(id),
   FOREIGN KEY (id_dichvu) REFERENCES dichvu(id)
 );
@@ -135,10 +147,12 @@ INSERT INTO taikhoan (email, password, role) VALUES
 ('quyentran@gmail.com', '123456', 'benhnhan'),
 ('bacsi1@gmail.com', '123456', 'bacsi'),
 ('bacsi2@gmail.com', '123456', 'bacsi'),
+('admin@gmail.com', '123456', 'admin'),
 ('bacsi3@gmail.com', '123456', 'bacsi'),
 ('bacsi4@gmail.com', '123456', 'bacsi'),
 ('bacsi5@gmail.com', '123456', 'bacsi'),
-('admin@gmail.com', '123456', 'admin');
+('bn1@gmail.com', '123456', 'benhnhan');
+
 
 INSERT INTO benhnhan (id_taikhoan, ho_ten, ngay_sinh, gioi_tinh, sdt, dia_chi, avatar) VALUES
 (1, 'Nguyễn Hoài Thương', '2003-10-14', 'nam', '0909123456', 'Vĩnh Long', 'thuong.jpg'),
